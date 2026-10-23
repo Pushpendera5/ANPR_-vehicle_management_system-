@@ -35,6 +35,7 @@ graph TD
 |---|---|
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4, Lucide React, Recharts, TanStack Query |
 | **Backend API** | ASP.NET Core 9 Web API, ASP.NET Core Identity, JWT Bearer Authentication, SignalR |
+| **ANPR Camera Client** | Python 3.12, YOLOv8 Plate Detector (ONNX/PT), Indian LPRNet OCR, ONNXRuntime, CustomTkinter, PyInstaller |
 | **Data Access** | Entity Framework Core 9, SQL Server Provider, Code-First Migrations |
 | **Database** | Microsoft SQL Server (Local instance: `MSSQLSERVER`, DB: `VMFRAM_DB`) |
 | **Testing** | xUnit, Moq, FluentAssertions (13 Unit & Integration Tests Passed) |
@@ -71,6 +72,22 @@ npm install
 npm run dev
 ```
 - Web Application URL: `http://localhost:5173`
+
+### 4. Run ANPR Gate Camera Client (Python)
+```powershell
+cd C:\Users\hp\Desktop\VMS\src\camera-client
+pip install -r requirements.txt
+python app.py
+```
+Or simply double-click [`Run-GateCameraClient.bat`](file:///C:/Users/hp/Desktop/VMS/Run-GateCameraClient.bat) from the project root.
+
+### 5. Build Standalone ANPR EXE
+To compile a standalone Windows executable (`GateCameraClient.exe`):
+```powershell
+cd C:\Users\hp\Desktop\VMS\src\camera-client
+python build_exe.py
+```
+Compiled output is placed in `src\camera-client\dist\GateCameraClient\` and can be launched via [`Launch-GateCameraClient-EXE.bat`](file:///C:/Users/hp/Desktop/VMS/Launch-GateCameraClient-EXE.bat).
 
 ---
 
@@ -115,6 +132,8 @@ VMFRAM implements clear architectural boundaries for physical hardware SDKs:
 VMS/
 ├── VMFRAM.slnx                        # Solution file
 ├── README.md                          # Main project guide
+├── Launch-GateCameraClient-EXE.bat    # 1-Click launcher for compiled ANPR client
+├── Run-GateCameraClient.bat           # 1-Click launcher for Python ANPR client
 ├── docs/                              # Project documentation
 │   ├── architecture_and_setup.md      # Detailed architectural specification
 │   ├── hardware_integration_guide.md  # Future hardware onboarding checklist
@@ -126,8 +145,15 @@ VMS/
 │   │   ├── VMFRAM.Infrastructure/     # EF Core, SQL Server, Seeder, Services
 │   │   ├── VMFRAM.IntegrationContracts/ # Hardware communication DTOs
 │   │   └── VMFRAM.Api/                # Controllers, SignalR Hubs, Middleware
-│   └── frontend/
-│       └── VMFRAM.Web/                # React 19 + TypeScript + Vite + Tailwind v4
+│   ├── frontend/
+│   │   └── VMFRAM.Web/                # React 19 + TypeScript + Vite + Tailwind v4
+│   └── camera-client/                 # Standalone ANPR Gate Client
+│       ├── app.py                     # CustomTkinter 4-Gate Monitoring Desktop UI
+│       ├── build_exe.py               # PyInstaller automated build script
+│       ├── GateCameraClient.spec      # PyInstaller bundling spec
+│       ├── core/                      # ANPR engine, LPRNet OCR, stream & API clients
+│       ├── models/                    # YOLOv8 license plate detector (ONNX / PT)
+│       └── checkpoints/               # Trained Indian plate LPRNet OCR weights
 └── tests/
     └── VMFRAM.UnitTests/              # 13 xUnit Business Logic Tests
 ```
