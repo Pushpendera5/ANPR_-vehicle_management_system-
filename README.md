@@ -20,14 +20,71 @@
 ## 🏛️ System Architecture
 
 ```mermaid
-graph TD
-    Client["React 19 + TypeScript + Vite\n(Light / Dark Mode, SignalR Client)"] -->|REST API / HTTPS| Api["ASP.NET Core 9 Web API\n(Controllers, SignalR DashboardHub)"]
-    Api --> App["Application Layer\n(DTOs, Interfaces, Business Rules)"]
-    App --> Domain["Domain Layer\n(Entities, Enums, BaseEntity)"]
-    App --> Infra["Infrastructure Layer\n(EF Core, SQL Server, Services, Audit)"]
-    Infra --> DB[("Microsoft SQL Server\nVMFRAM_DB")]
-    Hardware["Future Hardware SDKs\n(Hikvision ANPR, ZKTeco Face, Barriers)"] -.->|Authenticated REST / Webhooks| Api
+graph TB
+    subgraph EdgeDevices["Edge Hardware & Field Devices"]
+        Cams["CCTV / RTSP IP Cameras\n(Gate 1, 2, 3 & 4)"]
+        BarrierHW["Boom Barriers & Relays\n(Digital I/O & Modbus Controllers)"]
+        FaceTerminals["Mivanta Bioface Terminals\n(MSD50K Facial Turnstiles)"]
+    end
+
+    subgraph ANPRClient["Standalone ANPR Gate Client (Python / EXE)"]
+        StreamEngine["Multi-Threaded RTSP Stream Engine\n(OpenCV VideoCapture)"]
+        YOLO["YOLOv8 Plate Detector\n(ONNX / PyTorch Engine)"]
+        LPRNet["Indian LPRNet Character Recognizer\n(CTC Greedy Decoder)"]
+        ClientUI["CustomTkinter Dark Operator Console\n(Live 4-Gate Feed & Snapshots)"]
+        APIClient["Backend Integration Client\n(Requests Session / JSON)"]
+        
+        StreamEngine --> YOLO
+        YOLO -->|Cropped Plate Image| LPRNet
+        LPRNet --> ClientUI
+        ClientUI --> APIClient
+    end
+
+    subgraph BackendApp["ASP.NET Core 9 Clean Architecture Backend (Port: 5055)"]
+        ApiLayer["API Layer & Middleware\n(Controllers, JWT Auth, Swagger)"]
+        SignalRHub["SignalR DashboardHub\n(Real-Time WebSocket Push)"]
+        BiofaceSvc["Mivanta Bioface Background Service\n(RFC-6455 WebSocket Server :7788)"]
+        AppLayer["Application Layer\n(DTOs, CQRS/Services, Business Logic)"]
+        DomainLayer["Domain Layer\n(Entities, Enums, GateRules, Auditing)"]
+        InfraLayer["Infrastructure Layer\n(EF Core 9, SQL Repositories, Seeder)"]
+        
+        ApiLayer --> AppLayer
+        BiofaceSvc --> SignalRHub
+        AppLayer --> DomainLayer
+        AppLayer --> InfraLayer
+    end
+
+    subgraph DatabaseTier["Database Tier"]
+        MSSQL[("Microsoft SQL Server\nVMFRAM_DB")]
+        InfraLayer --> MSSQL
+    end
+
+    subgraph FrontendApp["Frontend Command Center (Port: 5173)"]
+        WebUI["React 19 + TypeScript + Vite + Tailwind v4\n(Light / Dark Defense Command UI)"]
+        QueryClient["TanStack Query & Axios REST Client"]
+        SignalRClient["SignalR Real-Time Listener\n(/hubs/dashboard)"]
+        
+        SignalRHub -.->|Live Telemetry / Gate Events| SignalRClient
+        WebUI --> QueryClient
+        QueryClient -->|REST API / HTTPS| ApiLayer
+    end
+
+    Cams --> StreamEngine
+    APIClient -->|POST /api/v1/integration/anpr-events| ApiLayer
+    ApiLayer -.->|Trigger Barrier / Relay Signal| BarrierHW
+    FaceTerminals <-->|TCP / WebSocket Protocol :7788| BiofaceSvc
 ```
+
+### Architectural Tiers Breakdown
+
+1. **Edge Hardware & Surveillance Layer:** High-definition RTSP IP cameras stationed at all 4 entry/exit gates, physical boom barrier relays, and Mivanta Bioface-MSD50K biometric turnstiles.
+2. **Edge AI ANPR Engine (Standalone Client):** Runs on local gate PCs. Extracts vehicle license plates using a custom-trained **YOLOv8** detector, crops bounding boxes, decodes alphanumeric characters via **Indian LPRNet OCR**, and logs OCR confidence scores with snapshots.
+3. **Enterprise Backend & Device Gateway (ASP.NET Core 9):**
+   - Clean Architecture separation (`Domain` -> `Application` -> `Infrastructure` -> `Api`).
+   - Built-in **RFC-6455 WebSocket Server** listening on port `7788` for direct bi-directional hardware communication with Mivanta face terminals.
+   - **SignalR `DashboardHub`** streaming instantaneous gate events, barrier commands, and live access ledgers.
+4. **Command & Control Web Dashboard (React 19 + TypeScript):** Real-time monitoring console with military light/dark themes, role-based guard controls, manual override barrier levers, attendance sheets, and exportable PDF/Excel security reports.
+5. **Relational Data Tier (Microsoft SQL Server):** Normalized relational schema (`VMFRAM_DB`) tracking permanent vehicle/personnel registries, movement ledgers, visitor passes, and immutable security audit logs.
 
 ### Technology Stack
 
