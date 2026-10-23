@@ -78,8 +78,8 @@ npm run dev
 
 | Role | Username | Password | Access Scope |
 |---|---|---|---|
-| **Super Admin** | `admin` | `********` | Full system access, audit logs, user management, system parameters |
-| **Security Supervisor** | `supervisor` | `*********` | Visitor approval, manual attendance correction, reports export |
+| **Super Admin** | `superadmin` | `********` | Full system access, audit logs, user management, system parameters |
+| **Security Head** | `admin` | `*********` | Visitor approval, manual attendance correction, reports export |
 | **Gate Operator** | `gateop` | `*********` | Gate check-in/out, live monitoring, barrier command simulation |
 
 ---
