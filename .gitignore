@@ -55,30 +55,35 @@ venv/
 env/
 .env/
 
-## PyInstaller build artifacts
+## PyInstaller build artifacts (compiled runtime dist/build - 2.2GB with 293MB torch_cpu.dll)
 src/camera-client/build/
 src/camera-client/dist/
-*.spec
 
 ## Jupyter Notebook checkpoints
 .ipynb_checkpoints/
-src/camera-client/checkpoints/
 
 # ================ ML Models & Large Binary Files =============
-# YOLO / ONNX / PyTorch model weights (too large for Git)
-*.onnx
-*.pt
-*.pth
+# Large archives & raw training outputs in root
 *.zip
 *.tar.gz
 *.h5
 *.tflite
 *.pb
+license_plate_detector_10m_best.pt
+license_plate_detector_best.pt
+license_plate_detector_10m.onnx
+license_plate_detector.onnx
 
-# Extracted model directories
+# Extracted dataset directories
 VMS_LPRNet_Master_1M/
 lprnet_indian_master/
-src/camera-client/models/
+
+# Whitelist production ANPR models & checkpoints for Camera Client
+!src/camera-client/models/
+!src/camera-client/models/**
+!src/camera-client/checkpoints/
+!src/camera-client/checkpoints/**
+!src/camera-client/GateCameraClient.spec
 
 # ============= Runtime Data & Snapshots ======================
 # ANPR camera snapshots (runtime-generated, ~300+ images)
