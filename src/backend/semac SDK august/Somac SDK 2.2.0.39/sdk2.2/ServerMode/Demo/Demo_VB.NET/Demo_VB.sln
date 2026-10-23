@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2013
+VisualStudioVersion = 12.0.21005.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Demo_VB", "Demo_VB.vbproj", "{0A1163B6-507D-4409-A397-1FBB25E9A2F0}"
+EndProject
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "SomeControls", "..\SomeControls\SomeControls.vbproj", "{E7D6B598-231B-4F0A-9A15-7A49956EC357}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0A1163B6-507D-4409-A397-1FBB25E9A2F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0A1163B6-507D-4409-A397-1FBB25E9A2F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0A1163B6-507D-4409-A397-1FBB25E9A2F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0A1163B6-507D-4409-A397-1FBB25E9A2F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E7D6B598-231B-4F0A-9A15-7A49956EC357}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E7D6B598-231B-4F0A-9A15-7A49956EC357}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E7D6B598-231B-4F0A-9A15-7A49956EC357}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E7D6B598-231B-4F0A-9A15-7A49956EC357}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,867 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  :root {
+    --bg-primary: #090d16;
+    --bg-surface: #0f172a;
+    --bg-card: #141e33;
+    --border-color: #1e293b;
+    --accent-blue: #0284c7;
+    --accent-cyan: #06b6d4;
+  }
+
+  *, *::before, *::after {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  html,
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  button, input, optgroup, select, textarea {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-size: 12px;
+  }
+
+  code, kbd, samp, pre, .font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Radar & Animation Utilities */
+.card-glow {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.radar-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.radar-sweep::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(124, 58, 237, 0.10) 60deg, transparent 61deg);
+  animation: rotateSweep 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes rotateSweep {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Clean Professional Theme Base */
+html.light,
+body.light-theme {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+  color-scheme: light;
+}
+
+.light-theme .min-h-screen {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+
+/* Dark Theme Base */
+html.dark,
+body.dark-theme,
+.dark-theme .min-h-screen {
+  background-color: #090d16 !important;
+  background-image: none !important;
+  color: #f1f5f9 !important;
+}
+
+/* Sidebar Light Purple Styling */
+.light-theme aside {
+  background-color: #ffffff !important;
+  border-right-color: #e2e8f0 !important;
+  box-shadow: 2px 0 12px rgba(124, 58, 237, 0.04);
+}
+
+.light-theme aside > div:first-child {
+  background-color: #ffffff !important;
+  border-bottom-color: #f1f5f9 !important;
+}
+
+.light-theme aside > div:last-child {
+  background-color: #ffffff !important;
+  border-top-color: #cbd5e1 !important;
+}
+
+.light-theme aside a {
+  color: #1e293b !important;
+  font-weight: 600 !important;
+}
+
+.light-theme aside button {
+  color: #1e293b !important;
+  font-weight: 700 !important;
+}
+
+.light-theme aside a:hover {
+  background-color: #f1f5f9 !important;
+  color: #0a2540 !important;
+}
+
+/* Sidebar Active Nav Item in Light Theme: Crisp light government blue surface, deep navy text */
+.light-theme aside a.active,
+.light-theme aside a[class*="border-[#ea580c]"],
+.light-theme aside a[class*="bg-[#e8f1fd]"],
+.light-theme aside a[class*="bg-blue-50"] {
+  background-color: #e8f1fd !important;
+  color: #0a2540 !important;
+  border-left: 4px solid #ea580c !important;
+  font-weight: 800 !important;
+}
+
+.light-theme aside a.active span,
+.light-theme aside a[class*="border-[#ea580c]"] span,
+.light-theme aside a[class*="bg-[#e8f1fd]"] span {
+  color: #0a2540 !important;
+  font-weight: 800 !important;
+}
+
+.light-theme aside a.active svg,
+.light-theme aside a[class*="border-[#ea580c]"] svg,
+.light-theme aside a[class*="bg-[#e8f1fd]"] svg {
+  color: #ea580c !important;
+}
+
+/* Header Light Styling */
+.light-theme header {
+  background-color: #ffffff !important;
+  border-bottom-color: #e2e8f0 !important;
+  box-shadow: 0 1px 4px rgba(124, 58, 237, 0.04);
+}
+
+.light-theme header button {
+  color: #475569 !important;
+}
+
+.light-theme header button:hover {
+  background-color: #f5f3ff !important;
+  color: #7c3aed !important;
+}
+
+.light-theme header .bg-slate-900,
+.light-theme header .bg-slate-950 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Container Surfaces in Light Mode: Pure clean white, sharp slate borders, deep slate text */
+.light-theme .bg-slate-50,
+.light-theme .bg-slate-100,
+.light-theme .bg-slate-200,
+.light-theme .bg-gray-50,
+.light-theme .bg-gray-100,
+.light-theme .bg-gray-200,
+.light-theme .bg-zinc-50,
+.light-theme .bg-zinc-100,
+.light-theme .bg-neutral-50,
+.light-theme .bg-neutral-100,
+.light-theme .bg-slate-950,
+.light-theme .bg-slate-950\/90,
+.light-theme .bg-slate-950\/80,
+.light-theme .bg-slate-950\/70,
+.light-theme .bg-slate-950\/60,
+.light-theme .bg-slate-950\/40,
+.light-theme .bg-slate-900,
+.light-theme .bg-slate-900\/95,
+.light-theme .bg-slate-900\/90,
+.light-theme .bg-slate-900\/80,
+.light-theme .bg-slate-900\/70,
+.light-theme .bg-slate-900\/60,
+.light-theme .bg-slate-900\/50,
+.light-theme .bg-slate-900\/40,
+.light-theme .bg-slate-800,
+.light-theme .bg-slate-800\/90,
+.light-theme .bg-slate-800\/80,
+.light-theme .bg-slate-800\/60,
+.light-theme .bg-slate-800\/40,
+.light-theme .bg-black,
+.light-theme .bg-purple-950,
+.light-theme .bg-purple-950\/80,
+.light-theme .bg-purple-950\/60,
+.light-theme .bg-purple-950\/40,
+.light-theme .bg-purple-950\/25,
+.light-theme .bg-cyan-950,
+.light-theme .bg-emerald-950,
+.light-theme .bg-rose-950,
+.light-theme .bg-amber-950,
+.light-theme .bg-white {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Card Borders & Dividers */
+.light-theme .border-slate-800,
+.light-theme .border-slate-800\/90,
+.light-theme .border-slate-800\/80,
+.light-theme .border-slate-800\/60,
+.light-theme .border-slate-700,
+.light-theme .border-slate-700\/80,
+.light-theme .border-slate-700\/60,
+.light-theme .border-slate-900,
+.light-theme .border-slate-900\/80,
+.light-theme .border-purple-800,
+.light-theme .border-purple-900,
+.light-theme .border-slate-200,
+.light-theme .border-slate-300 {
+  border-color: #cbd5e1 !important;
+}
+
+.light-theme .border-l-purple-600,
+.light-theme .border-l-purple-500 {
+  border-left-color: #7c3aed !important;
+}
+
+.light-theme .border-t-purple-600,
+.light-theme .border-t-purple-500 {
+  border-top-color: #7c3aed !important;
+}
+
+.light-theme .divide-slate-800 > * + *,
+.light-theme .divide-slate-800\/60 > * + *,
+.light-theme .divide-slate-700 > * + * {
+  border-color: #e2e8f0 !important;
+}
+
+/* Typography in Light Mode - High Contrast Deep Slate & Jet Black on Clean Surfaces */
+.light-theme,
+.light-theme body,
+.light-theme p,
+.light-theme label,
+.light-theme td,
+.light-theme th,
+.light-theme span:not([class*="text-"]):not(button *),
+.light-theme div:not([class*="text-"]):not(button *) {
+  color: #0f172a !important;
+}
+
+.light-theme h1,
+.light-theme h2,
+.light-theme h3,
+.light-theme h4,
+.light-theme h5,
+.light-theme h6,
+.light-theme strong,
+.light-theme b,
+.light-theme .text-slate-900,
+.light-theme .text-slate-950 {
+  color: #0f172a !important;
+  font-weight: 700;
+}
+
+/* Eliminate faint grey and white text on light backgrounds */
+.light-theme .text-white:not(button):not([class*="bg-purple-"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-blue-"]):not([class*="bg-amber-"]):not([class*="bg-indigo-"]):not([class*="bg-red-"]):not([class*="bg-gradient-to-r"]),
+.light-theme .text-slate-100,
+.light-theme .text-slate-200,
+.light-theme .text-slate-300,
+.light-theme .text-gray-100,
+.light-theme .text-gray-200,
+.light-theme .text-gray-300,
+.light-theme .text-zinc-100,
+.light-theme .text-zinc-200,
+.light-theme .text-zinc-300,
+.light-theme .text-neutral-100,
+.light-theme .text-neutral-200,
+.light-theme .text-neutral-300 {
+  color: #0f172a !important;
+}
+
+/* Also handle specific element tags carrying .text-white */
+.light-theme span.text-white:not(button *):not([class*="bg-purple-"] *):not([class*="bg-emerald-"] *):not([class*="bg-rose-"] *):not([class*="bg-blue-"] *):not([class*="bg-amber-"] *):not([class*="bg-indigo-"] *):not([class*="bg-red-"] *),
+.light-theme p.text-white:not(button *):not([class*="bg-purple-"] *):not([class*="bg-emerald-"] *):not([class*="bg-rose-"] *):not([class*="bg-blue-"] *):not([class*="bg-amber-"] *):not([class*="bg-indigo-"] *):not([class*="bg-red-"] *),
+.light-theme div.text-white:not(button *):not([class*="bg-purple-"] *):not([class*="bg-emerald-"] *):not([class*="bg-rose-"] *):not([class*="bg-blue-"] *):not([class*="bg-amber-"] *):not([class*="bg-indigo-"] *):not([class*="bg-red-"] *),
+.light-theme h1.text-white:not(button *),
+.light-theme h2.text-white:not(button *),
+.light-theme h3.text-white:not(button *),
+.light-theme h4.text-white:not(button *),
+.light-theme h5.text-white:not(button *),
+.light-theme h6.text-white:not(button *),
+.light-theme td.text-white:not(button *),
+.light-theme th.text-white:not(button *),
+.light-theme a.text-white:not(button *):not([class*="bg-purple-"]):not([class*="bg-gradient-to-r"]) {
+  color: #0f172a !important;
+}
+
+/* Secondary & Muted Typography - elevated for high contrast */
+.light-theme .text-slate-400,
+.light-theme .text-slate-500,
+.light-theme .text-gray-400,
+.light-theme .text-gray-500 {
+  color: #475569 !important;
+  font-weight: 500;
+}
+
+.light-theme .text-slate-600,
+.light-theme .text-slate-700,
+.light-theme .text-slate-800 {
+  color: #1e293b !important;
+  font-weight: 600;
+}
+
+/* Solid Buttons and Solid Badges retain crisp Pure White text */
+.bg-purple-600,
+.bg-purple-700,
+.bg-emerald-600,
+.bg-emerald-700,
+.bg-rose-600,
+.bg-rose-700,
+.bg-amber-600,
+.bg-indigo-600,
+.bg-blue-600,
+.bg-red-600,
+button.bg-purple-600,
+button.bg-purple-700,
+button.bg-emerald-600,
+button.bg-emerald-700,
+button.bg-rose-600,
+button.bg-rose-700,
+button.bg-blue-600,
+button.bg-blue-700,
+button.bg-red-600,
+button.bg-red-700,
+.light-theme .bg-purple-600,
+.light-theme .bg-purple-700,
+.light-theme .bg-emerald-600,
+.light-theme .bg-emerald-700,
+.light-theme .bg-rose-600,
+.light-theme .bg-rose-700,
+.light-theme .bg-amber-600,
+.light-theme .bg-indigo-600,
+.light-theme .bg-blue-600,
+.light-theme .bg-red-600,
+.light-theme button.bg-purple-600,
+.light-theme button.bg-emerald-600,
+.light-theme button.bg-rose-600,
+.light-theme button.bg-rose-700,
+.light-theme button.bg-red-600 {
+  color: #ffffff !important;
+}
+
+.bg-purple-600 *,
+.bg-purple-700 *,
+.bg-emerald-600 *,
+.bg-emerald-700 *,
+.bg-rose-600 *,
+.bg-rose-700 *,
+.bg-amber-600 *,
+.bg-blue-600 *,
+.bg-indigo-600 *,
+.bg-red-600 *,
+.light-theme button.bg-purple-600 *,
+.light-theme button.bg-emerald-600 *,
+.light-theme button.bg-rose-600 *,
+.light-theme button.bg-rose-700 *,
+.light-theme button.bg-red-600 * {
+  color: #ffffff !important;
+}
+
+/* Solid Red Confirmation Buttons (e.g. Yes, Delete) */
+button.bg-rose-600,
+button.bg-rose-700,
+button.bg-red-600,
+button.bg-red-700,
+button[class*="bg-rose-600"],
+button[class*="bg-red-600"],
+.light-theme button.bg-rose-600,
+.light-theme button.bg-rose-700,
+.light-theme button.bg-red-600,
+.light-theme button.bg-red-700 {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border: 1px solid #b91c1c !important;
+  box-shadow: 0 1px 2px rgba(220, 38, 38, 0.25) !important;
+}
+
+button.bg-rose-600 *,
+button.bg-red-600 *,
+button[class*="bg-rose-600"] *,
+button[class*="bg-red-600"] *,
+.light-theme button.bg-rose-600 *,
+.light-theme button.bg-red-600 * {
+  color: #ffffff !important;
+}
+
+button.bg-rose-600:hover,
+button.bg-red-600:hover,
+.light-theme button.bg-rose-600:hover,
+.light-theme button.bg-red-600:hover {
+  background-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+/* Light-Tint Buttons (Delete/Danger Buttons, Secondary Actions) - Rich High-Contrast Text */
+button[class*="bg-rose-50"],
+button[class*="bg-rose-100"],
+.light-theme button[class*="bg-rose-50"],
+.light-theme button[class*="bg-rose-100"] {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  border-color: #fca5a5 !important;
+}
+
+button[class*="bg-rose-50"] *,
+button[class*="bg-rose-100"] *,
+.light-theme button[class*="bg-rose-50"] *,
+.light-theme button[class*="bg-rose-100"] * {
+  color: #be123c !important;
+  font-weight: 700 !important;
+}
+
+button[class*="bg-rose-50"]:hover,
+.light-theme button[class*="bg-rose-50"]:hover {
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+  border-color: #e11d48 !important;
+}
+
+button[class*="bg-rose-50"]:hover *,
+.light-theme button[class*="bg-rose-50"]:hover * {
+  color: #ffffff !important;
+}
+
+/* Pagination Active Button: Crisp Light Blue Surface with Bold Deep Navy Number */
+button[class*="border-blue-600"],
+button[class*="bg-blue-50"],
+.light-theme button[class*="border-blue-600"],
+.light-theme button[class*="bg-blue-50"] {
+  background-color: #eff6ff !important;
+  color: #0a2540 !important;
+  border-color: #2563eb !important;
+  font-weight: 800 !important;
+}
+
+button[class*="border-blue-600"] *,
+button[class*="bg-blue-50"] *,
+.light-theme button[class*="border-blue-600"] *,
+.light-theme button[class*="bg-blue-50"] * {
+  color: #0a2540 !important;
+  font-weight: 800 !important;
+}
+
+/* Accent Colors tuned for Light Mode - Rich deep readable jewel tones */
+.light-theme .text-purple-100,
+.light-theme .text-purple-200,
+.light-theme .text-purple-300,
+.light-theme .text-purple-400,
+.light-theme .text-purple-500,
+.light-theme .text-purple-600 {
+  color: #6b21a8 !important;
+  font-weight: 700;
+}
+
+.light-theme .text-cyan-100,
+.light-theme .text-cyan-200,
+.light-theme .text-cyan-300,
+.light-theme .text-cyan-400 {
+  color: #0e7490 !important;
+  font-weight: 700;
+}
+
+.light-theme .text-emerald-100,
+.light-theme .text-emerald-200,
+.light-theme .text-emerald-300,
+.light-theme .text-emerald-400 {
+  color: #047857 !important;
+  font-weight: 700;
+}
+
+.light-theme .text-rose-100,
+.light-theme .text-rose-200,
+.light-theme .text-rose-300,
+.light-theme .text-rose-400,
+.light-theme .text-red-300,
+.light-theme .text-red-400 {
+  color: #be123c !important;
+  font-weight: 700;
+}
+
+.light-theme .text-amber-100,
+.light-theme .text-amber-200,
+.light-theme .text-amber-300,
+.light-theme .text-amber-400,
+.light-theme .text-yellow-400 {
+  color: #b45309 !important;
+  font-weight: 700;
+}
+
+/* Form Controls (Inputs, Selects, Textareas, Options) - Globally Pure White with High-Contrast Text */
+input,
+select,
+textarea,
+option,
+.light-theme input,
+.light-theme select,
+.light-theme textarea,
+.light-theme option {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  font-weight: 500;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+label,
+.light-theme label {
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.light-theme input:focus,
+.light-theme select:focus,
+.light-theme textarea:focus {
+  background-color: #ffffff !important;
+  border-color: #7c3aed !important;
+  color: #0f172a !important;
+  outline: 2px solid rgba(124, 58, 237, 0.25) !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+.light-theme input::placeholder,
+.light-theme textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Data Tables in Light Mode - Pure White Table Header with Sharp Border */
+.light-theme table thead tr,
+.light-theme table thead th {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+}
+
+.light-theme table tbody tr {
+  background-color: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.light-theme table tbody td {
+  color: #0f172a !important;
+  font-weight: 500;
+}
+
+.light-theme table tbody tr:hover,
+.light-theme .hover\:bg-slate-800\/40:hover,
+.light-theme .hover\:bg-slate-800:hover,
+.light-theme .hover\:bg-slate-900:hover {
+  background-color: #faf5ff !important; /* Subtle Light Purple row hover */
+}
+
+/* Modal Windows in Light Mode */
+.light-theme .fixed.inset-0.bg-black\/75 {
+  background-color: rgba(15, 23, 42, 0.5) !important;
+  backdrop-filter: blur(4px);
+}
+
+.light-theme .fixed.inset-0 > div > div {
+  background-color: #ffffff !important;
+  border-color: #ddd6fe !important;
+  box-shadow: 0 25px 50px -12px rgba(124, 58, 237, 0.12) !important;
+}
+
+.light-theme .fixed.inset-0 .border-b {
+  background-color: #ffffff !important;
+  border-bottom-color: #cbd5e1 !important;
+}
+
+/* Status Badges */
+.light-theme .bg-purple-950\/40,
+.light-theme .bg-purple-950 {
+  background-color: #f3e8ff !important;
+  color: #6b21a8 !important;
+  border-color: #d8b4fe !important;
+}
+
+.light-theme .bg-emerald-950\/80,
+.light-theme .bg-emerald-950\/70,
+.light-theme .bg-emerald-950 {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+}
+
+.light-theme .bg-rose-950\/80,
+.light-theme .bg-rose-950\/70,
+.light-theme .bg-rose-950,
+.light-theme .bg-rose-950\/60 {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+}
+
+.light-theme .bg-amber-950\/80,
+.light-theme .bg-amber-950\/70,
+.light-theme .bg-amber-950 {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+.light-theme .bg-sky-950\/80,
+.light-theme .bg-sky-950,
+.light-theme .bg-cyan-950\/80,
+.light-theme .bg-cyan-950\/50,
+.light-theme .bg-cyan-950\/40,
+.light-theme .bg-cyan-950 {
+  background-color: #f5f3ff !important;
+  color: #6b21a8 !important;
+  border-color: #ddd6fe !important;
+}
+
+/* Action Buttons */
+.light-theme button.bg-purple-600,
+.light-theme button.bg-purple-700,
+.light-theme a.bg-purple-600 {
+  background-color: #0a2540 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(10, 37, 64, 0.15) !important;
+}
+
+.light-theme button.bg-purple-600:hover,
+.light-theme button.bg-purple-700:hover,
+.light-theme a.bg-purple-600:hover {
+  background-color: #1e3a8a !important;
+}
+
+.light-theme button.bg-rose-600,
+.light-theme button.bg-emerald-600,
+.light-theme button.bg-indigo-600,
+.light-theme button.bg-amber-600,
+.light-theme [class*="bg-gradient-to-"] button,
+.light-theme button[class*="from-"],
+.light-theme a[class*="from-"] {
+  color: #ffffff !important;
+}
+
+/* Light Theme Scrollbars */
+.light-theme::-webkit-scrollbar-thumb {
+  background: #c4b5fd;
+}
+
+.light-theme::-webkit-scrollbar-thumb:hover {
+  background: #a78bfa;
+}
+
+/* Banner Gradients in Light Purple Mode */
+.light-theme [class*="from-cyan-950"],
+.light-theme [class*="from-blue-950"],
+.light-theme [class*="from-emerald-950"] {
+  background: linear-gradient(to right, #faf5ff, #f3e8ff, #ffffff) !important;
+  border-color: #ddd6fe !important;
+}
+
+/* ========================================================================= */
+/* UNIVERSAL HIGH-CONTRAST TYPOGRAPHY SYSTEM (DARK MODE & GLOBAL READABILITY)*/
+/* ========================================================================= */
+
+html, body {
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+/* Headings in Dark Mode: Solid Crisp Pure White */
+body.dark-theme h1, body.dark-theme h2,
+body.dark-theme h3, body.dark-theme h4,
+html.dark h1, html.dark h2, html.dark h3, html.dark h4 {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* Elevate muted slate text to high-contrast readable slate/white */
+body.dark-theme .text-slate-400,
+html.dark .text-slate-400,
+body.dark-theme .text-gray-400,
+html.dark .text-gray-400 {
+  color: #cbd5e1 !important;
+  font-weight: 500;
+}
+
+body.dark-theme .text-slate-500,
+html.dark .text-slate-500,
+body.dark-theme .text-gray-500,
+html.dark .text-gray-500 {
+  color: #94a3b8 !important;
+  font-weight: 500;
+}
+
+body.dark-theme .text-slate-600,
+html.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+body.dark-theme .text-slate-300,
+html.dark .text-slate-300 {
+  color: #f1f5f9 !important;
+}
+
+body.dark-theme .text-slate-200,
+body.dark-theme .text-slate-100,
+html.dark .text-slate-200,
+html.dark .text-slate-100 {
+  color: #ffffff !important;
+}
+
+/* Sidebar Links Contrast in Dark Mode */
+body.dark-theme aside a:not(.bg-gradient-to-r),
+html.dark aside a:not(.bg-gradient-to-r) {
+  color: #e2e8f0 !important;
+  font-weight: 600;
+}
+
+body.dark-theme aside a:not(.bg-gradient-to-r) svg,
+html.dark aside a:not(.bg-gradient-to-r) svg {
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme aside a:hover,
+html.dark aside a:hover {
+  color: #ffffff !important;
+  background-color: #1e293b !important;
+}
+
+body.dark-theme aside a:hover svg,
+html.dark aside a:hover svg {
+  color: #ffffff !important;
+}
+
+body.dark-theme aside button,
+html.dark aside button {
+  color: #cbd5e1 !important;
+  font-weight: 700 !important;
+}
+
+/* Form Labels in Dark Mode */
+body.dark-theme label,
+html.dark label {
+  color: #f8fafc !important;
+  font-weight: 600 !important;
+}
+
+/* Form Inputs in Dark Mode */
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea,
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #ffffff !important;
+}
+
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder,
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Data Table in Dark Mode */
+body.dark-theme table thead th,
+html.dark table thead th {
+  color: #e9d5ff !important;
+  font-weight: 700 !important;
+}
+
+body.dark-theme table tbody td,
+html.dark table tbody td {
+  color: #f8fafc !important;
+  font-weight: 500;
+}
+
+/* Purple Accents Contrast Boost */
+body.dark-theme .text-purple-400,
+html.dark .text-purple-400 {
+  color: #c084fc !important;
+  font-weight: 600;
+}
+
+body.dark-theme .text-purple-300,
+html.dark .text-purple-300 {
+  color: #d8b4fe !important;
+  font-weight: 600;
+}
+
+/* Compact Professional Table Typography */
+table thead th {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  padding: 6px 10px !important;
+}
+
+table tbody td {
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+  line-height: 1.35 !important;
+}
+
+table tbody td span,
+table tbody td div,
+table tbody td p,
+table tbody td a,
+table tbody td button:not(.btn-icon) {
+  font-size: 12px;
+}
+
+table tbody td .text-xs,
+table tbody td span.text-xs,
+table tbody td [class*="text-[11px]"],
+table tbody td [class*="text-[10px]"] {
+  font-size: 11px !important;
+}
+
+
+

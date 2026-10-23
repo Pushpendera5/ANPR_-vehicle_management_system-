@@ -1,0 +1,688 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="12.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.50727</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{E7D6B598-231B-4F0A-9A15-7A49956EC357}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <StartupObject>
+    </StartupObject>
+    <RootNamespace>SomeControls</RootNamespace>
+    <AssemblyName>SomeControls</AssemblyName>
+    <MyType>Windows</MyType>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <UpgradeBackupLocation>
+    </UpgradeBackupLocation>
+    <OldToolsVersion>2.0</OldToolsVersion>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <DefineDebug>true</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DocumentationFile>SomeControls.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,42353,42354,42355</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <DefineDebug>false</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DocumentationFile>SomeControls.xml</DocumentationFile>
+    <NoWarn>42016,41999,42017,42018,42019,42032,42036,42020,42021,42022,42353,42354,42355</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="SemacV14, Version=2.2.0.4, Culture=neutral, PublicKeyToken=979fcc4f3eb50a80, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\SemacV14.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Import Include="Microsoft.VisualBasic" />
+    <Import Include="System" />
+    <Import Include="System.Collections" />
+    <Import Include="System.Collections.Generic" />
+    <Import Include="System.Data" />
+    <Import Include="System.Drawing" />
+    <Import Include="System.Diagnostics" />
+    <Import Include="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="UserControl\RemotePulseOpenMultiFloorsControl.Designer.vb">
+      <DependentUpon>RemotePulseOpenMultiFloorsControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\RemotePulseOpenMultiFloorsControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetOSDPControl.Designer.vb">
+      <DependentUpon>SetOSDPControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetOSDPControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetMifareKeyControl.Designer.vb">
+      <DependentUpon>SetMifareKeyControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetMifareKeyControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\RetrievingEntryExitLogByDateControl.Designer.vb">
+      <DependentUpon>RetrievingEntryExitLogByDateControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\RetrievingEntryExitLogByDateControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetParameterControl.Designer.vb">
+      <DependentUpon>GetParameterControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetParameterControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetParameterControl.Designer.vb">
+      <DependentUpon>SetParameterControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetParameterControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetAllRingDefinitionControl.Designer.vb">
+      <DependentUpon>SetAllRingDefinitionControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetAllRingDefinitionControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="GetIControl.vb" />
+    <Compile Include="UserControl\SetFunctionKeyDefinitionControl.Designer.vb">
+      <DependentUpon>SetFunctionKeyDefinitionControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetFunctionKeyDefinitionControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\common\CommonEmptyControl.Designer.vb">
+      <DependentUpon>CommonEmptyControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\common\CommonEmptyControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\QueryUserIDIsAssignedControl.Designer.vb">
+      <DependentUpon>QueryUserIDIsAssignedControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\QueryUserIDIsAssignedControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\RegisterUserControl.Designer.vb">
+      <DependentUpon>RegisterUserControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\RegisterUserControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\UserDeletionControl.Designer.vb">
+      <DependentUpon>UserDeletionControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\UserDeletionControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\QueryThatACardNoIsAlreadyAssignedControl.Designer.vb">
+      <DependentUpon>QueryThatACardNoIsAlreadyAssignedControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\QueryThatACardNoIsAlreadyAssignedControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetUserDataControl.Designer.vb">
+      <DependentUpon>GetUserDataControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetUserDataControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetBF50CardNoControl.Designer.vb">
+      <DependentUpon>SetBF50CardNoControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetBF50CardNoControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetNewDatetimeControl.Designer.vb">
+      <DependentUpon>SetNewDatetimeControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetNewDatetimeControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetAdminCommonPasswordControl.Designer.vb">
+      <DependentUpon>GetAdminCommonPasswordControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetAdminCommonPasswordControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\ChangeAdminCommonPasswordControl.Designer.vb">
+      <DependentUpon>ChangeAdminCommonPasswordControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\ChangeAdminCommonPasswordControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetSystemParameterControl.Designer.vb">
+      <DependentUpon>GetSystemParameterControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetSystemParameterControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\ConfigureSystemParameterControl.Designer.vb">
+      <DependentUpon>ConfigureSystemParameterControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\ConfigureSystemParameterControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetWebLogonPasswordControl.Designer.vb">
+      <DependentUpon>GetWebLogonPasswordControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetWebLogonPasswordControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetWebLogonPasswordControl.Designer.vb">
+      <DependentUpon>SetWebLogonPasswordControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetWebLogonPasswordControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetMultiBadgeIDControl.Designer.vb">
+      <DependentUpon>SetMultiBadgeIDControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetMultiBadgeIDControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\AddTimeSetControl.Designer.vb">
+      <DependentUpon>AddTimeSetControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\AddTimeSetControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneTimeSetControl.Designer.vb">
+      <DependentUpon>DeleteOneTimeSetControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneTimeSetControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetOneTimeSetControl.Designer.vb">
+      <DependentUpon>GetOneTimeSetControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetOneTimeSetControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Func.vb" />
+    <Compile Include="iCommand.vb" />
+    <Compile Include="My Project\AssemblyInfo.vb" />
+    <Compile Include="My Project\Application.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Application.myapp</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Resources.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="My Project\Settings.Designer.vb">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <Compile Include="UserControl\AddTimeZoneControl.Designer.vb">
+      <DependentUpon>AddTimeZoneControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\AddTimeZoneControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneTimeZoneControl.Designer.vb">
+      <DependentUpon>DeleteOneTimeZoneControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneTimeZoneControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetOneTimeZoneControl.Designer.vb">
+      <DependentUpon>GetOneTimeZoneControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetOneTimeZoneControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneGroupControl.Designer.vb">
+      <DependentUpon>DeleteOneGroupControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneGroupControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\AddGroupControl.Designer.vb">
+      <DependentUpon>AddGroupControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\AddGroupControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetOneGroupControl.Designer.vb">
+      <DependentUpon>GetOneGroupControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetOneGroupControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneHolidayControl.Designer.vb">
+      <DependentUpon>DeleteOneHolidayControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DeleteOneHolidayControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\AddHolidayControl.Designer.vb">
+      <DependentUpon>AddHolidayControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\AddHolidayControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DoorSettingControl.Designer.vb">
+      <DependentUpon>DoorSettingControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DoorSettingControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetDoorSettingControl.Designer.vb">
+      <DependentUpon>GetDoorSettingControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetDoorSettingControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\RelayRemoteControlForDoorLockControl.Designer.vb">
+      <DependentUpon>RelayRemoteControlForDoorLockControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\RelayRemoteControlForDoorLockControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetAlarmLevelControl.Designer.vb">
+      <DependentUpon>SetAlarmLevelControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetAlarmLevelControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\BF50RelayNo2No3Control.Designer.vb">
+      <DependentUpon>BF50RelayNo2No3Control.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\BF50RelayNo2No3Control.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetCurrentUserAntiPassBackLevelControl.Designer.vb">
+      <DependentUpon>GetCurrentUserAntiPassBackLevelControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetCurrentUserAntiPassBackLevelControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\ChangeUserAntiPassBackLevelControl.Designer.vb">
+      <DependentUpon>ChangeUserAntiPassBackLevelControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\ChangeUserAntiPassBackLevelControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\ChangeAlarmDefenseStateControl.Designer.vb">
+      <DependentUpon>ChangeAlarmDefenseStateControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\ChangeAlarmDefenseStateControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetAlarmEmailAddressControl.Designer.vb">
+      <DependentUpon>SetAlarmEmailAddressControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetAlarmEmailAddressControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\PulseOpenDoorControl.Designer.vb">
+      <DependentUpon>PulseOpenDoorControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\PulseOpenDoorControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DeleteSpecifiedNonRetrievedLogsOnTheSEMACControl.Designer.vb">
+      <DependentUpon>DeleteSpecifiedNonRetrievedLogsOnTheSEMACControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DeleteSpecifiedNonRetrievedLogsOnTheSEMACControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\RetrievingAllLatestLogsOnTheSEMACControl.Designer.vb">
+      <DependentUpon>RetrievingAllLatestLogsOnTheSEMACControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\RetrievingAllLatestLogsOnTheSEMACControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetWebPassIPControl.Designer.vb">
+      <DependentUpon>SetWebPassIPControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetWebPassIPControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\ScanFingerprintTemplateFromTerminalControl.Designer.vb">
+      <DependentUpon>ScanFingerprintTemplateFromTerminalControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\ScanFingerprintTemplateFromTerminalControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\GetDoorSettingForBFControl.Designer.vb">
+      <DependentUpon>GetDoorSettingForBFControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\GetDoorSettingForBFControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DoorSettingForBFControl.Designer.vb">
+      <DependentUpon>DoorSettingForBFControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DoorSettingForBFControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetAlarmLevelV2Control.Designer.vb">
+      <DependentUpon>SetAlarmLevelV2Control.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetAlarmLevelV2Control.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\common\MethodAndFunctionDemoControl.Designer.vb">
+      <DependentUpon>MethodAndFunctionDemoControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\common\MethodAndFunctionDemoControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DeleteFunctionKeyDefinitionControl.Designer.vb">
+      <DependentUpon>DeleteFunctionKeyDefinitionControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DeleteFunctionKeyDefinitionControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetFunctionKeyTriggerControl.Designer.vb">
+      <DependentUpon>SetFunctionKeyTriggerControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetFunctionKeyTriggerControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\DeleteFunctionKeyTriggerControl.Designer.vb">
+      <DependentUpon>DeleteFunctionKeyTriggerControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\DeleteFunctionKeyTriggerControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\SetStartFloorControl.Designer.vb">
+      <DependentUpon>SetStartFloorControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\SetStartFloorControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\RemotePulseOpenOneFloorControl.Designer.vb">
+      <DependentUpon>RemotePulseOpenOneFloorControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\RemotePulseOpenOneFloorControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControl\AccessibleFloorForSpecifiedGroupControl.Designer.vb">
+      <DependentUpon>AccessibleFloorForSpecifiedGroupControl.vb</DependentUpon>
+    </Compile>
+    <Compile Include="UserControl\AccessibleFloorForSpecifiedGroupControl.vb">
+      <SubType>UserControl</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="UserControl\RemotePulseOpenMultiFloorsControl.resx">
+      <DependentUpon>RemotePulseOpenMultiFloorsControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetOSDPControl.resx">
+      <DependentUpon>SetOSDPControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetMifareKeyControl.resx">
+      <DependentUpon>SetMifareKeyControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\RetrievingEntryExitLogByDateControl.resx">
+      <DependentUpon>RetrievingEntryExitLogByDateControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetParameterControl.resx">
+      <DependentUpon>GetParameterControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetParameterControl.resx">
+      <DependentUpon>SetParameterControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetAllRingDefinitionControl.resx">
+      <DependentUpon>SetAllRingDefinitionControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\common\MethodAndFunctionDemoControl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>MethodAndFunctionDemoControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\QueryUserIDIsAssignedControl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>QueryUserIDIsAssignedControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\RegisterUserControl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>RegisterUserControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\ScanFingerprintTemplateFromTerminalControl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>ScanFingerprintTemplateFromTerminalControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetFunctionKeyDefinitionControl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>SetFunctionKeyDefinitionControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\UserDeletionControl.resx">
+      <SubType>Designer</SubType>
+      <DependentUpon>UserDeletionControl.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\QueryThatACardNoIsAlreadyAssignedControl.resx">
+      <DependentUpon>QueryThatACardNoIsAlreadyAssignedControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetUserDataControl.resx">
+      <DependentUpon>GetUserDataControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetBF50CardNoControl.resx">
+      <DependentUpon>SetBF50CardNoControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetNewDatetimeControl.resx">
+      <DependentUpon>SetNewDatetimeControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetAdminCommonPasswordControl.resx">
+      <DependentUpon>GetAdminCommonPasswordControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\ChangeAdminCommonPasswordControl.resx">
+      <DependentUpon>ChangeAdminCommonPasswordControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetSystemParameterControl.resx">
+      <DependentUpon>GetSystemParameterControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\ConfigureSystemParameterControl.resx">
+      <DependentUpon>ConfigureSystemParameterControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetWebLogonPasswordControl.resx">
+      <DependentUpon>GetWebLogonPasswordControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetWebLogonPasswordControl.resx">
+      <DependentUpon>SetWebLogonPasswordControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetMultiBadgeIDControl.resx">
+      <DependentUpon>SetMultiBadgeIDControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\AddTimeSetControl.resx">
+      <DependentUpon>AddTimeSetControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DeleteOneTimeSetControl.resx">
+      <DependentUpon>DeleteOneTimeSetControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetOneTimeSetControl.resx">
+      <DependentUpon>GetOneTimeSetControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="My Project\Resources.resx">
+      <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.vb</LastGenOutput>
+      <CustomToolNamespace>My.Resources</CustomToolNamespace>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\AddTimeZoneControl.resx">
+      <DependentUpon>AddTimeZoneControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DeleteOneTimeZoneControl.resx">
+      <DependentUpon>DeleteOneTimeZoneControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetOneTimeZoneControl.resx">
+      <DependentUpon>GetOneTimeZoneControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DeleteOneGroupControl.resx">
+      <DependentUpon>DeleteOneGroupControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\AddGroupControl.resx">
+      <DependentUpon>AddGroupControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetOneGroupControl.resx">
+      <DependentUpon>GetOneGroupControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DeleteOneHolidayControl.resx">
+      <DependentUpon>DeleteOneHolidayControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\AddHolidayControl.resx">
+      <DependentUpon>AddHolidayControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DoorSettingControl.resx">
+      <DependentUpon>DoorSettingControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetDoorSettingControl.resx">
+      <DependentUpon>GetDoorSettingControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\RelayRemoteControlForDoorLockControl.resx">
+      <DependentUpon>RelayRemoteControlForDoorLockControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetAlarmLevelControl.resx">
+      <DependentUpon>SetAlarmLevelControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\BF50RelayNo2No3Control.resx">
+      <DependentUpon>BF50RelayNo2No3Control.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetCurrentUserAntiPassBackLevelControl.resx">
+      <DependentUpon>GetCurrentUserAntiPassBackLevelControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\ChangeUserAntiPassBackLevelControl.resx">
+      <DependentUpon>ChangeUserAntiPassBackLevelControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\ChangeAlarmDefenseStateControl.resx">
+      <DependentUpon>ChangeAlarmDefenseStateControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetAlarmEmailAddressControl.resx">
+      <DependentUpon>SetAlarmEmailAddressControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\PulseOpenDoorControl.resx">
+      <DependentUpon>PulseOpenDoorControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DeleteSpecifiedNonRetrievedLogsOnTheSEMACControl.resx">
+      <DependentUpon>DeleteSpecifiedNonRetrievedLogsOnTheSEMACControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\RetrievingAllLatestLogsOnTheSEMACControl.resx">
+      <DependentUpon>RetrievingAllLatestLogsOnTheSEMACControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetWebPassIPControl.resx">
+      <DependentUpon>SetWebPassIPControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\GetDoorSettingForBFControl.resx">
+      <DependentUpon>GetDoorSettingForBFControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DoorSettingForBFControl.resx">
+      <DependentUpon>DoorSettingForBFControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetAlarmLevelV2Control.resx">
+      <DependentUpon>SetAlarmLevelV2Control.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DeleteFunctionKeyDefinitionControl.resx">
+      <DependentUpon>DeleteFunctionKeyDefinitionControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetFunctionKeyTriggerControl.resx">
+      <DependentUpon>SetFunctionKeyTriggerControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\DeleteFunctionKeyTriggerControl.resx">
+      <DependentUpon>DeleteFunctionKeyTriggerControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\SetStartFloorControl.resx">
+      <DependentUpon>SetStartFloorControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\RemotePulseOpenOneFloorControl.resx">
+      <DependentUpon>RemotePulseOpenOneFloorControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControl\AccessibleFloorForSpecifiedGroupControl.resx">
+      <DependentUpon>AccessibleFloorForSpecifiedGroupControl.vb</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="My Project\Application.myapp">
+      <Generator>MyApplicationCodeGenerator</Generator>
+      <LastGenOutput>Application.Designer.vb</LastGenOutput>
+    </None>
+    <None Include="My Project\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <CustomToolNamespace>My</CustomToolNamespace>
+      <LastGenOutput>Settings.Designer.vb</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{94E38DFF-614B-4CBD-B67C-F211BB35CE8B}" />
+  </ItemGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.VisualBasic.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

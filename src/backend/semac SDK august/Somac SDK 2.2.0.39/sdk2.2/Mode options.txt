@@ -1,0 +1,8 @@
+
+Reference： 
+
+
+ServerMode：Software - tcp server，Device - tcp client
+
+
+ClientMode：Software - tcp client，Device - tcp server
