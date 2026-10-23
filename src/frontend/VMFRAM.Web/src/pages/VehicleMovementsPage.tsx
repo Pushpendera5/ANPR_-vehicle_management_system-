@@ -110,18 +110,17 @@ export const VehicleMovementsPage: React.FC = () => {
       header: 'Direction',
       render: (m) => (
         <span
-          className={`font-mono font-bold text-xs ${
-            m.direction === 'IN'
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : 'text-rose-600 dark:text-rose-400'
-          }`}
+          className={`font-mono font-bold text-xs ${m.direction === 'IN'
+            ? 'text-emerald-600 dark:text-emerald-400'
+            : 'text-rose-600 dark:text-rose-400'
+            }`}
         >
           {m.direction}
         </span>
       ),
     },
     {
-      header: 'Driver Name',
+      header: ' Name',
       render: (m) => (
         <div>
           <span className="text-slate-900 dark:text-white font-semibold text-xs block">{m.driverName || '—'}</span>
