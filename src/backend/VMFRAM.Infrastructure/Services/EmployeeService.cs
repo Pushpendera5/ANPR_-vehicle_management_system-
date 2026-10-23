@@ -60,10 +60,10 @@ public class EmployeeService : IEmployeeService
         var today = IstClock.Today;
         var empIds = employees.Select(e => e.Id).ToList();
 
-        // Fetch today's attendance sessions to derive today's InTime & OutTime
         var sessions = await _db.AttendanceSessions
             .AsNoTracking()
-            .Where(s => empIds.Contains(s.EmployeeId) && s.Date == today)
+            .Where(s => empIds.Contains(s.EmployeeId) && s.Date == today && !s.IsDeleted)
+            .Select(s => new { s.EmployeeId, s.FirstInTime, s.LastOutTime })
             .ToListAsync();
 
         var dtos = employees.Select(e =>

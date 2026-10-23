@@ -75,8 +75,9 @@ public class VisitorService : IVisitorService
 
         var visits = await _db.VisitorVisits
             .AsNoTracking()
-            .Where(v => visitorIds.Contains(v.VisitorId))
+            .Where(v => visitorIds.Contains(v.VisitorId) && !v.IsDeleted)
             .OrderByDescending(v => v.InTime)
+            .Select(v => new { v.VisitorId, v.InTime, v.OutTime, v.Status })
             .ToListAsync();
 
         var dtos = visitors.Select(v =>
