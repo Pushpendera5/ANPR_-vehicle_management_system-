@@ -10,8 +10,12 @@ import {
   DoorOpen,
   AlertTriangle,
   Check,
+  Sun,
+  Moon,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { getIstCurrentTimeString } from '../../utils/dateUtils';
 import { notificationsApi } from '../../services/api';
 import { getSignalRConnection } from '../../services/signalr';
@@ -24,6 +28,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, title = 'Command & Control' }) => {
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [istTime, setIstTime] = useState<string>('');
 
   // Notification state
@@ -225,6 +230,20 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, title = 'Comman
             </span>
           </div>
 
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer"
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+            id="theme-toggle-btn"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-slate-600" />
+            )}
+          </button>
+
           {/* Notification Bell */}
           <div className="relative">
             <button
@@ -415,15 +434,15 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, title = 'Comman
 
           {/* User Info */}
           <div className="flex items-center gap-2.5 sm:gap-3 pl-2.5 sm:pl-3.5 border-l border-slate-200 dark:border-slate-800">
-            <div className="w-9 h-9 rounded-md bg-amber-50/90 border border-amber-300 flex items-center justify-center text-sm shadow-2xs font-extrabold text-[#0a2540]">
-              🇮🇳
+            <div className="w-9 h-9 rounded-md bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-700 dark:text-purple-300 shadow-2xs">
+              <User className="w-4.5 h-4.5" />
             </div>
             <div className="text-left hidden sm:block">
-              <p className="text-sm font-extrabold text-[#0a2540] dark:text-white leading-tight truncate max-w-[220px]">
+              <p className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate max-w-[220px]">
                 {user?.fullName || user?.username || 'admin'}
               </p>
-              <span className="text-[11px] text-blue-900 dark:text-blue-400 font-bold tracking-wider uppercase inline-flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase inline-flex items-center gap-1 mt-0.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 {user?.role || 'Super Administrator'}
               </span>
             </div>

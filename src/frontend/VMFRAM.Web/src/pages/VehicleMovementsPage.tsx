@@ -95,7 +95,7 @@ export const VehicleMovementsPage: React.FC = () => {
     {
       header: 'Vehicle Number',
       render: (m) => (
-        <span className="font-mono font-bold text-blue-950 dark:text-blue-200 bg-blue-50/80 dark:bg-slate-800 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded text-xs inline-block">
+        <span className="font-mono font-bold text-slate-800 dark:text-slate-100 text-xs">
           {m.vehicleNumber}
         </span>
       ),
@@ -110,10 +110,10 @@ export const VehicleMovementsPage: React.FC = () => {
       header: 'Direction',
       render: (m) => (
         <span
-          className={`font-mono font-bold text-xs px-2 py-0.5 rounded border ${
+          className={`font-mono font-bold text-xs ${
             m.direction === 'IN'
-              ? 'text-emerald-800 bg-emerald-50 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700'
-              : 'text-rose-800 bg-rose-50 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700'
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : 'text-rose-600 dark:text-rose-400'
           }`}
         >
           {m.direction}

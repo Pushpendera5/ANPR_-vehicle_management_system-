@@ -134,7 +134,7 @@ export const GatesPage: React.FC = () => {
     {
       header: 'Gate Type',
       render: (g) => (
-        <span className="text-xs font-bold uppercase tracking-wider text-purple-700 px-2 py-0.5 bg-purple-50 border border-purple-200">
+        <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
           {g.gateType}
         </span>
       ),
@@ -142,8 +142,8 @@ export const GatesPage: React.FC = () => {
     {
       header: 'Location',
       render: (g) => (
-        <div className="flex items-center gap-1.5 text-slate-800 text-xs font-medium">
-          <MapPin className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+        <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 text-xs font-medium">
+          <MapPin className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
           <span>{g.location}</span>
         </div>
       ),
@@ -151,18 +151,18 @@ export const GatesPage: React.FC = () => {
     {
       header: 'Description',
       render: (g) => (
-        <span className="text-slate-600 text-xs">{g.description || '—'}</span>
+        <span className="text-slate-600 dark:text-slate-400 text-xs">{g.description || '—'}</span>
       ),
     },
     {
       header: 'Status',
       render: (g) => (
         <span
-          className={`inline-flex items-center gap-1.5 text-xs font-bold ${
-            g.isActive ? 'text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200' : 'text-rose-700 bg-rose-50 px-2 py-0.5 border border-rose-200'
+          className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+            g.isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
           }`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+          <span className={`w-1.5 h-1.5 rounded-full ${g.isActive ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
           {g.isActive ? 'OPERATIONAL' : 'OFFLINE'}
         </span>
       ),

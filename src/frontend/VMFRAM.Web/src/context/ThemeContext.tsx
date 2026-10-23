@@ -15,8 +15,11 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Always default to 'light' clean theme
-  const [theme, setThemeState] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>(() => {
+    const saved = localStorage.getItem('vmfram_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return 'dark'; // Restore dark military theme from last night
+  });
 
   const applyTheme = (t: Theme) => {
     const root = document.documentElement;
