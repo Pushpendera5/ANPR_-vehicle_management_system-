@@ -50,11 +50,12 @@ public class VehicleService : IVehicleService
 
         var vehicleIds = vehicles.Select(v => (Guid?)v.Id).ToList();
 
-        // Fetch latest movements for InTime and OutTime derivation
+        // Fetch latest movements for InTime and OutTime derivation (projected to avoid sorting 11 NVARCHAR(MAX) columns)
         var movements = await _db.VehicleMovements
             .AsNoTracking()
             .Where(m => vehicleIds.Contains(m.VehicleId))
             .OrderByDescending(m => m.MovementTime)
+            .Select(m => new { m.VehicleId, m.Direction, m.MovementTime })
             .ToListAsync();
 
         var dtos = vehicles.Select(v =>

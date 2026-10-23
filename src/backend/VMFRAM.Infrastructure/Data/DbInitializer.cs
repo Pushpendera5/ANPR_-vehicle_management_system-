@@ -77,7 +77,7 @@ public static class DbInitializer
             {
                 UserName = "admin",
                 Email = "admin@vmfram.mil",
-                FullName = "Brigadier Admin (Security Chief)",
+                FullName = "Admin ",
                 IsActive = true,
                 CreatedAt = IstClock.Now
             };
@@ -94,7 +94,7 @@ public static class DbInitializer
             {
                 UserName = "supervisor",
                 Email = "supervisor@vmfram.mil",
-                FullName = "Major Security Supervisor",
+                FullName = "Supervisor",
                 IsActive = true,
                 CreatedAt = IstClock.Now
             };
@@ -111,7 +111,7 @@ public static class DbInitializer
             {
                 UserName = "gateop",
                 Email = "gateop@vmfram.mil",
-                FullName = "Havildar Gate Security",
+                FullName = "Havildar",
                 IsActive = true,
                 CreatedAt = IstClock.Now
             };

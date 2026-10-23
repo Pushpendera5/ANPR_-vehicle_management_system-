@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Menu,
   Clock,
-  ShieldCheck,
   Bell,
   CheckCheck,
   Trash2,
@@ -12,7 +11,6 @@ import {
   Check,
   Sun,
   Moon,
-  User,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -432,20 +430,11 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, title = 'Comman
             )}
           </div>
 
-          {/* User Info */}
-          <div className="flex items-center gap-2.5 sm:gap-3 pl-2.5 sm:pl-3.5 border-l border-slate-200 dark:border-slate-800">
-            <div className="w-9 h-9 rounded-md bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-700 dark:text-purple-300 shadow-2xs">
-              <User className="w-4.5 h-4.5" />
-            </div>
-            <div className="text-left hidden sm:block">
-              <p className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate max-w-[220px]">
-                {user?.fullName || user?.username || 'admin'}
-              </p>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase inline-flex items-center gap-1 mt-0.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                {user?.role || 'Super Administrator'}
-              </span>
-            </div>
+          {/* User Info - Only Username */}
+          <div className="pl-2.5 sm:pl-3.5 border-l border-slate-200 dark:border-slate-800">
+            <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[200px] block">
+              {user?.username || 'admin'}
+            </span>
           </div>
         </div>
       </header>

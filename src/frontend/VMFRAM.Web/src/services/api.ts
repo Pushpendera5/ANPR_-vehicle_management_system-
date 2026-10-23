@@ -26,8 +26,16 @@ import type {
   UserNotification,
 } from '../types';
 
+const getApiBaseUrl = () => {
+  if (typeof window !== 'undefined' && window.location.port === '5173') {
+    // In dev mode on port 5173, connect directly to Kestrel (port 5055) to bypass Node/Vite proxy DNS delays
+    return `http://${window.location.hostname}:5055/api/v1`;
+  }
+  return '/api/v1';
+};
+
 const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },

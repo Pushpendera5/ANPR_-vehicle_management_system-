@@ -21,6 +21,7 @@ export const VehicleMasterPage: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -47,23 +48,34 @@ export const VehicleMasterPage: React.FC = () => {
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
+  // Load departments once for dropdowns
+  useEffect(() => {
+    mastersApi.getDepartments().then((res) => {
+      if (res.success) setDepartments(res.data);
+    }).catch(console.error);
+  }, []);
+
+  // Debounce search input to avoid request flooding
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const loadVehicles = async () => {
     setIsLoading(true);
     try {
-      const [vehRes, deptsRes] = await Promise.all([
-        vehiclesApi.getVehicles({
-          search,
-          status: statusFilter,
-          page,
-          pageSize: 12,
-        }),
-        mastersApi.getDepartments(),
-      ]);
+      const vehRes = await vehiclesApi.getVehicles({
+        search: debouncedSearch,
+        status: statusFilter,
+        page,
+        pageSize: 12,
+      });
       if (vehRes.success) {
         setVehicles(vehRes.data.items);
         setTotalCount(vehRes.data.totalCount);
       }
-      if (deptsRes.success) setDepartments(deptsRes.data);
     } catch (err) {
       console.error(err);
     } finally {
@@ -73,7 +85,7 @@ export const VehicleMasterPage: React.FC = () => {
 
   useEffect(() => {
     loadVehicles();
-  }, [page, search, statusFilter]);
+  }, [page, debouncedSearch, statusFilter]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();

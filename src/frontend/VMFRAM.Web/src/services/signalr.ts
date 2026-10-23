@@ -2,10 +2,17 @@ import * as signalR from '@microsoft/signalr';
 
 let connection: signalR.HubConnection | null = null;
 
+const getHubUrl = () => {
+  if (typeof window !== 'undefined' && window.location.port === '5173') {
+    return `http://${window.location.hostname}:5055/hubs/dashboard`;
+  }
+  return '/hubs/dashboard';
+};
+
 export const getSignalRConnection = () => {
   if (!connection) {
     connection = new signalR.HubConnectionBuilder()
-      .withUrl('/hubs/dashboard', {
+      .withUrl(getHubUrl(), {
         skipNegotiation: false,
         transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling,
         accessTokenFactory: () => localStorage.getItem('vmfram_token') || '',
