@@ -8,8 +8,10 @@ import {
   Calendar,
   Clock,
   Camera,
+  Search,
+  RotateCcw,
 } from 'lucide-react';
-import { vehiclesApi, visitorsApi, attendanceApi, reportsApi } from '../services/api';
+import { vehiclesApi, visitorsApi, attendanceApi, reportsApi, exportReportToExcel } from '../services/api';
 import type { VehicleMovement, VisitorVisit, AttendanceSession } from '../types';
 import { DataTable, Column } from '../components/common/DataTable';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -23,6 +25,7 @@ export const ReportsPage: React.FC = () => {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
 
   // Data states
   const [vehicleMovements, setVehicleMovements] = useState<VehicleMovement[]>([]);
@@ -35,27 +38,54 @@ export const ReportsPage: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [selectedPhoto, setSelectedPhoto] = useState<VehicleMovement | null>(null);
 
-  // Load report data based on active report type
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  // Load report data based on active report type, filters & smart search
   const loadReportData = async () => {
     setIsLoading(true);
     try {
+      const fromIso = fromDate ? new Date(fromDate).toISOString() : undefined;
+      const toIso = toDate ? new Date(toDate).toISOString() : undefined;
+      const searchVal = debouncedSearch.trim() || undefined;
+
       if (reportType === 'vehicles') {
-        const res = await vehiclesApi.getAllMovements({ page, pageSize: 15 });
+        const res = await vehiclesApi.getAllMovements({
+          search: searchVal,
+          fromDate: fromIso,
+          toDate: toIso,
+          page,
+          pageSize: 15,
+        });
         if (res.success && res.data) {
           setVehicleMovements(res.data.items);
           setTotalCount(res.data.totalCount);
         }
       } else if (reportType === 'visitors') {
-        const res = await visitorsApi.getAllVisits({ page, pageSize: 15 });
+        const res = await visitorsApi.getAllVisits({
+          search: searchVal,
+          fromDate: fromIso,
+          toDate: toIso,
+          page,
+          pageSize: 15,
+        });
         if (res.success && res.data) {
           setVisitorVisits(res.data.items);
           setTotalCount(res.data.totalCount);
         }
       } else if (reportType === 'attendance') {
         const res = await attendanceApi.getSessions({
+          search: searchVal,
+          fromDate: fromIso,
+          toDate: toIso,
           page,
           pageSize: 15,
-          date: fromDate ? new Date(fromDate).toISOString() : undefined,
         });
         if (res.success && res.data) {
           setAttendanceSessions(res.data.items);
@@ -72,7 +102,7 @@ export const ReportsPage: React.FC = () => {
   useEffect(() => {
     setPage(1);
     loadReportData();
-  }, [reportType]);
+  }, [reportType, debouncedSearch]);
 
   useEffect(() => {
     loadReportData();
@@ -81,25 +111,26 @@ export const ReportsPage: React.FC = () => {
   const handleDownloadCsv = async () => {
     try {
       setIsExporting(true);
-      const blob = await reportsApi.exportCsv(
+      await exportReportToExcel(
         reportType,
         fromDate ? new Date(fromDate).toISOString() : undefined,
-        toDate ? new Date(toDate).toISOString() : undefined
+        toDate ? new Date(toDate).toISOString() : undefined,
+        debouncedSearch.trim() || undefined
       );
-      const url = window.URL.createObjectURL(new Blob([blob], { type: 'text/csv;charset=utf-8;' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${reportType}_report_${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Failed to export CSV report', err);
       alert('Failed to download report. Please check authentication and network connection.');
     } finally {
       setIsExporting(false);
     }
+  };
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setDebouncedSearch('');
+    setFromDate('');
+    setToDate('');
+    setPage(1);
   };
 
   // Vehicle columns
@@ -162,14 +193,6 @@ export const ReportsPage: React.FC = () => {
       header: 'Gate Checkpoint',
       accessor: 'gateName',
       className: 'text-slate-800 dark:text-slate-200 text-xs font-semibold',
-    },
-    {
-      header: 'Driver Name',
-      render: (m) => <span className="text-xs font-semibold text-slate-900 dark:text-white">{m.driverName || '—'}</span>,
-    },
-    {
-      header: 'Driver Mobile',
-      render: (m) => <span className="font-mono text-xs text-slate-700 dark:text-slate-300">{m.driverMobile || '—'}</span>,
     },
     {
       header: 'Access Decision',
@@ -259,10 +282,6 @@ export const ReportsPage: React.FC = () => {
       header: 'Purpose of Visit',
       accessor: 'purpose',
       className: 'text-slate-600 dark:text-slate-300 text-xs font-medium',
-    },
-    {
-      header: 'Vehicle Number',
-      render: (v) => <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400">{v.vehicleNumber || 'Pedestrian'}</span>,
     },
     {
       header: 'Gate Checkpoint',
@@ -443,12 +462,24 @@ export const ReportsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Row 2: Date Filters & Summary (Same Container) */}
+        {/* Row 2: Smart Search & Date Filters & Summary (Same Container) */}
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap flex-1">
+            {/* Smart Search */}
+            <div className="relative min-w-[200px] max-w-xs">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder={`Smart Search ${reportType === 'vehicles' ? 'plate, owner, unit, gate...' : reportType === 'visitors' ? 'pass, name, ID, host, gate...' : 'army no, name, rank...'}`}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-8 pr-3 py-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-purple-600 focus:outline-none"
+              />
+            </div>
+
             <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300">
               <Calendar className="w-3.5 h-3.5 text-purple-600" />
-              <span>Date Filter:</span>
+              <span>Date:</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-slate-500">From:</span>
@@ -475,16 +506,14 @@ export const ReportsPage: React.FC = () => {
               >
                 Apply
               </button>
-              {(fromDate || toDate) && (
+              {(fromDate || toDate || searchTerm) && (
                 <button
-                  onClick={() => {
-                    setFromDate('');
-                    setToDate('');
-                    loadReportData();
-                  }}
-                  className="text-xs text-slate-500 hover:text-purple-600 underline cursor-pointer"
+                  onClick={handleResetFilters}
+                  className="flex items-center gap-1 text-xs text-slate-500 hover:text-purple-600 underline cursor-pointer"
+                  title="Reset all filters"
                 >
-                  Reset
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset</span>
                 </button>
               )}
             </div>

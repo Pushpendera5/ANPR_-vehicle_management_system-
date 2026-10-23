@@ -96,14 +96,21 @@ public class VehiclesController : ControllerBase
     [HttpGet("{id:guid}/movements")]
     public async Task<IActionResult> GetVehicleMovements(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 15)
     {
-        var result = await _vehicleService.GetVehicleMovementsAsync(id, page, pageSize);
+        var result = await _vehicleService.GetVehicleMovementsAsync(id, page: page, pageSize: pageSize);
         return Ok(ApiResponse<PagedResult<VehicleMovementDto>>.Ok(result));
     }
 
     [HttpGet("movements/all")]
-    public async Task<IActionResult> GetAllMovements([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetAllMovements(
+        [FromQuery] string? search,
+        [FromQuery] DateTimeOffset? fromDate,
+        [FromQuery] DateTimeOffset? toDate,
+        [FromQuery] string? direction,
+        [FromQuery] Guid? gateId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
-        var result = await _vehicleService.GetVehicleMovementsAsync(null, page, pageSize);
+        var result = await _vehicleService.GetVehicleMovementsAsync(null, search, fromDate, toDate, direction, gateId, page, pageSize);
         return Ok(ApiResponse<PagedResult<VehicleMovementDto>>.Ok(result));
     }
 

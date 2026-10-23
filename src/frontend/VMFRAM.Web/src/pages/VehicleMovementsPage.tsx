@@ -5,8 +5,11 @@ import {
   Car,
   FileSpreadsheet,
   Camera,
+  Search,
+  Calendar,
+  RotateCcw,
 } from 'lucide-react';
-import { vehiclesApi, mastersApi } from '../services/api';
+import { vehiclesApi, mastersApi, exportReportToExcel } from '../services/api';
 import type { VehicleMovement, Gate } from '../types';
 import { DataTable, Column } from '../components/common/DataTable';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -19,7 +22,15 @@ export const VehicleMovementsPage: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<VehicleMovement | null>(null);
+
+  // Smart Search & Filters
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [directionFilter, setDirectionFilter] = useState('');
 
   // Manual Movement Modal
   const [isManualOpen, setIsManualOpen] = useState(false);
@@ -34,11 +45,27 @@ export const VehicleMovementsPage: React.FC = () => {
   });
   const [formError, setFormError] = useState('');
 
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const loadData = async () => {
     setIsLoading(true);
     try {
       const [movRes, gatesRes] = await Promise.all([
-        vehiclesApi.getAllMovements({ page, pageSize: 15 }),
+        vehiclesApi.getAllMovements({
+          search: debouncedSearch || undefined,
+          fromDate: fromDate ? new Date(fromDate).toISOString() : undefined,
+          toDate: toDate ? new Date(toDate).toISOString() : undefined,
+          direction: directionFilter || undefined,
+          page,
+          pageSize: 15,
+        }),
         mastersApi.getGates(),
       ]);
       if (movRes.success) {
@@ -58,7 +85,33 @@ export const VehicleMovementsPage: React.FC = () => {
 
   useEffect(() => {
     loadData();
-  }, [page]);
+  }, [page, debouncedSearch, fromDate, toDate, directionFilter]);
+
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      await exportReportToExcel(
+        'vehicles',
+        fromDate ? new Date(fromDate).toISOString() : undefined,
+        toDate ? new Date(toDate).toISOString() : undefined,
+        debouncedSearch
+      );
+    } catch (err) {
+      console.error('Failed to export vehicle movements', err);
+      alert('Export failed. Please check network and login.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setDebouncedSearch('');
+    setFromDate('');
+    setToDate('');
+    setDirectionFilter('');
+    setPage(1);
+  };
 
   const handleManualRecord = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,16 +171,6 @@ export const VehicleMovementsPage: React.FC = () => {
           {m.direction}
         </span>
       ),
-    },
-    {
-      header: ' Name',
-      render: (m) => (
-        <div>
-          <span className="text-slate-900 dark:text-white font-semibold text-xs block">{m.driverName || '—'}</span>
-          {m.driverMobile && <span className="block font-mono text-[11px] text-slate-500">{m.driverMobile}</span>}
-        </div>
-      ),
-    },
     {
       header: 'Access Decision',
       render: (m) => (
@@ -202,14 +245,15 @@ export const VehicleMovementsPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <a
-            href="/api/v1/reports/vehicles/export"
-            download
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded border border-slate-300 dark:border-slate-700 transition"
+          <button
+            onClick={handleExportExcel}
+            disabled={isExporting}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold rounded shadow-xs transition cursor-pointer"
+            title="Download verified movements Excel report"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-            Export Excel
-          </a>
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>{isExporting ? 'Exporting...' : 'Export Excel'}</span>
+          </button>
           <button
             onClick={() => {
               setFormError('');
@@ -232,6 +276,73 @@ export const VehicleMovementsPage: React.FC = () => {
         onPageChange={setPage}
         isLoading={isLoading}
         onRefresh={loadData}
+        filterComponent={
+          <div className="flex flex-wrap items-center gap-2.5 text-xs w-full">
+            {/* Smart Search */}
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Smart Search plate, driver, owner, mobile..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-purple-600 focus:outline-none"
+              />
+            </div>
+
+            {/* Direction Filter */}
+            <select
+              value={directionFilter}
+              onChange={(e) => {
+                setDirectionFilter(e.target.value);
+                setPage(1);
+              }}
+              className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-purple-600 focus:outline-none"
+            >
+              <option value="">All Directions (IN & OUT)</option>
+              <option value="IN">IN (Entry)</option>
+              <option value="OUT">OUT (Exit)</option>
+            </select>
+
+            {/* Date Filters */}
+            <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 p-1 border border-slate-200 dark:border-slate-700 rounded">
+              <Calendar className="w-3.5 h-3.5 text-purple-600 ml-1" />
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  setPage(1);
+                }}
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-purple-600 focus:outline-none"
+                title="From Date"
+              />
+              <span className="text-slate-400 text-xs">to</span>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  setPage(1);
+                }}
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-purple-600 focus:outline-none"
+                title="To Date"
+              />
+            </div>
+
+            {/* Reset */}
+            {(search || fromDate || toDate || directionFilter) && (
+              <button
+                onClick={handleResetFilters}
+                className="flex items-center gap-1 px-2 py-1 text-slate-600 hover:text-purple-600 dark:text-slate-400 dark:hover:text-purple-400 text-xs transition cursor-pointer"
+                title="Reset all filters"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        }
       />
 
       {/* Manual Movement Modal */}
@@ -292,32 +403,6 @@ export const VehicleMovementsPage: React.FC = () => {
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Driver Name
-              </label>
-              <input
-                type="text"
-                placeholder="Driver / Officer name..."
-                value={formData.driverName}
-                onChange={(e) => setFormData({ ...formData, driverName: e.target.value })}
-                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-none p-2.5 text-sm text-slate-900 dark:text-white focus:border-purple-500 focus:outline-none"
-              />
-            </div>
-
-            <div className="col-span-2">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Driver Mobile Number
-              </label>
-              <input
-                type="text"
-                placeholder="Optional mobile number..."
-                value={formData.driverMobile}
-                onChange={(e) => setFormData({ ...formData, driverMobile: e.target.value })}
-                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-none p-2.5 text-sm text-slate-900 dark:text-white font-mono focus:border-purple-500 focus:outline-none"
-              />
             </div>
           </div>
 

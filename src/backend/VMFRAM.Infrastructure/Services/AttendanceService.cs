@@ -21,15 +21,59 @@ public class AttendanceService : IAttendanceService
         _audit = audit;
     }
 
-    public async Task<PagedResult<AttendanceSessionDto>> GetAttendanceSessionsAsync(DateTime? date, string? department, int page, int pageSize)
+    public async Task<PagedResult<AttendanceSessionDto>> GetAttendanceSessionsAsync(
+        DateTime? date = null,
+        DateTime? fromDate = null,
+        DateTime? toDate = null,
+        string? search = null,
+        string? department = null,
+        int page = 1,
+        int pageSize = 15)
     {
-        var targetDate = date.HasValue
-            ? (date.Value.Kind == DateTimeKind.Utc ? date.Value.ToIst().Date : date.Value.Date)
-            : IstClock.Today;
         var query = _db.AttendanceSessions.AsNoTracking()
             .Include(s => s.Employee).ThenInclude(e => e!.Department)
             .Include(s => s.Shift)
-            .Where(s => s.Date == targetDate);
+            .AsQueryable();
+
+        if (fromDate.HasValue && toDate.HasValue)
+        {
+            var f = fromDate.Value.Kind == DateTimeKind.Utc ? fromDate.Value.ToIst().Date : fromDate.Value.Date;
+            var t = toDate.Value.Kind == DateTimeKind.Utc ? toDate.Value.ToIst().Date : toDate.Value.Date;
+            query = query.Where(s => s.Date >= f && s.Date <= t);
+        }
+        else if (fromDate.HasValue)
+        {
+            var f = fromDate.Value.Kind == DateTimeKind.Utc ? fromDate.Value.ToIst().Date : fromDate.Value.Date;
+            query = query.Where(s => s.Date >= f);
+        }
+        else if (toDate.HasValue)
+        {
+            var t = toDate.Value.Kind == DateTimeKind.Utc ? toDate.Value.ToIst().Date : toDate.Value.Date;
+            query = query.Where(s => s.Date <= t);
+        }
+        else if (date.HasValue)
+        {
+            var targetDate = date.Value.Kind == DateTimeKind.Utc ? date.Value.ToIst().Date : date.Value.Date;
+            query = query.Where(s => s.Date == targetDate);
+        }
+        else
+        {
+            var targetDate = IstClock.Today;
+            query = query.Where(s => s.Date == targetDate);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(s =>
+                s.ArmyNumber.Contains(term) ||
+                (s.Employee != null && (
+                    s.Employee.Name.Contains(term) ||
+                    s.Employee.Rank.Contains(term) ||
+                    s.Employee.UnitBranch.Contains(term) ||
+                    (s.Employee.Appointment != null && s.Employee.Appointment.Contains(term)) ||
+                    (s.Employee.MobileNumber != null && s.Employee.MobileNumber.Contains(term)))));
+        }
 
         if (!string.IsNullOrWhiteSpace(department))
         {

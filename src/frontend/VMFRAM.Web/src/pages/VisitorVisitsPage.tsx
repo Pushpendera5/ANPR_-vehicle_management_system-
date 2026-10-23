@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import {
   ClipboardList,
   FileSpreadsheet,
+  Search,
+  Calendar,
+  RotateCcw,
 } from 'lucide-react';
-import { visitorsApi } from '../services/api';
+import { visitorsApi, exportReportToExcel } from '../services/api';
 import type { VisitorVisit } from '../types';
 import { DataTable, Column } from '../components/common/DataTable';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -15,16 +18,40 @@ export const VisitorVisitsPage: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Smart Search & Filters
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   // CheckOut Modal
   const [isCheckOutOpen, setIsCheckOutOpen] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState<VisitorVisit | null>(null);
   const [remarks, setRemarks] = useState('');
 
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const loadVisits = async () => {
     setIsLoading(true);
     try {
-      const res = await visitorsApi.getAllVisits({ page, pageSize: 15 });
+      const res = await visitorsApi.getAllVisits({
+        search: debouncedSearch || undefined,
+        fromDate: fromDate ? new Date(fromDate).toISOString() : undefined,
+        toDate: toDate ? new Date(toDate).toISOString() : undefined,
+        status: statusFilter || undefined,
+        page,
+        pageSize: 15,
+      });
       if (res.success) {
         setVisits(res.data.items);
         setTotalCount(res.data.totalCount);
@@ -38,7 +65,33 @@ export const VisitorVisitsPage: React.FC = () => {
 
   useEffect(() => {
     loadVisits();
-  }, [page]);
+  }, [page, debouncedSearch, fromDate, toDate, statusFilter]);
+
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      await exportReportToExcel(
+        'visitors',
+        fromDate ? new Date(fromDate).toISOString() : undefined,
+        toDate ? new Date(toDate).toISOString() : undefined,
+        debouncedSearch
+      );
+    } catch (err) {
+      console.error('Failed to export visitor visits', err);
+      alert('Export failed. Please check network and login.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setDebouncedSearch('');
+    setFromDate('');
+    setToDate('');
+    setStatusFilter('');
+    setPage(1);
+  };
 
   const handleCheckOut = async () => {
     if (!selectedVisit) return;
@@ -136,14 +189,15 @@ export const VisitorVisitsPage: React.FC = () => {
           </div>
         </div>
 
-        <a
-          href="/api/v1/reports/visitors/export"
-          download
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded shadow-xs transition"
+        <button
+          onClick={handleExportExcel}
+          disabled={isExporting}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold rounded shadow-xs transition cursor-pointer"
+          title="Download verified visits Excel report"
         >
           <FileSpreadsheet className="w-3.5 h-3.5" />
-          Export Visits CSV
-        </a>
+          <span>{isExporting ? 'Exporting...' : 'Export Excel'}</span>
+        </button>
       </div>
 
       <DataTable
@@ -155,6 +209,73 @@ export const VisitorVisitsPage: React.FC = () => {
         onPageChange={setPage}
         isLoading={isLoading}
         onRefresh={loadVisits}
+        filterComponent={
+          <div className="flex flex-wrap items-center gap-2.5 text-xs w-full">
+            {/* Smart Search */}
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Smart Search pass no, visitor name, ID number, host..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:border-purple-600 focus:outline-none"
+              />
+            </div>
+
+            {/* Status Filter */}
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:border-purple-600 focus:outline-none"
+            >
+              <option value="">All Statuses (Inside & Departed)</option>
+              <option value="Inside">Inside Compound</option>
+              <option value="Completed">Departed / Completed</option>
+            </select>
+
+            {/* Date Filters */}
+            <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/60 p-1 border border-slate-200 dark:border-slate-700 rounded">
+              <Calendar className="w-3.5 h-3.5 text-purple-600 ml-1" />
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  setPage(1);
+                }}
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-purple-600 focus:outline-none"
+                title="From Date"
+              />
+              <span className="text-slate-400 text-xs">to</span>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  setPage(1);
+                }}
+                className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-1.5 py-0.5 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-purple-600 focus:outline-none"
+                title="To Date"
+              />
+            </div>
+
+            {/* Reset */}
+            {(search || fromDate || toDate || statusFilter) && (
+              <button
+                onClick={handleResetFilters}
+                className="flex items-center gap-1 px-2 py-1 text-slate-600 hover:text-purple-600 dark:text-slate-400 dark:hover:text-purple-400 text-xs transition cursor-pointer"
+                title="Reset all filters"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
+        }
       />
 
       {/* CheckOut Modal */}

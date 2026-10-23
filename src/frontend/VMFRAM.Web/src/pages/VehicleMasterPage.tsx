@@ -9,7 +9,7 @@ import {
   AlertOctagon,
   FileSpreadsheet,
 } from 'lucide-react';
-import { vehiclesApi, mastersApi } from '../services/api';
+import { vehiclesApi, mastersApi, exportReportToExcel } from '../services/api';
 import type { Vehicle, VehicleMovement, Department } from '../types';
 import { DataTable, Column } from '../components/common/DataTable';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -20,6 +20,7 @@ export const VehicleMasterPage: React.FC = () => {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -274,14 +275,24 @@ export const VehicleMasterPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <a
-            href="/api/v1/reports/vehicles/export"
-            download
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 transition"
+          <button
+            onClick={async () => {
+              try {
+                setIsExporting(true);
+                await exportReportToExcel('vehicles');
+              } catch (err) {
+                console.error('Failed to export vehicle report', err);
+                alert('Export failed. Please check network and login.');
+              } finally {
+                setIsExporting(false);
+              }
+            }}
+            disabled={isExporting}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer disabled:opacity-50"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-            Export Excel
-          </a>
+            <span>{isExporting ? 'Exporting...' : 'Export Excel'}</span>
+          </button>
           <button
             onClick={() => {
               setFormData({
@@ -711,14 +722,13 @@ export const VehicleMasterPage: React.FC = () => {
                   <th className="p-2.5">Direction</th>
                   <th className="p-2.5">Decision</th>
                   <th className="p-2.5">Barrier</th>
-                  <th className="p-2.5">Driver</th>
                   <th className="p-2.5">Type</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
                 {movementsHistory.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-8 text-slate-500 font-medium">
+                    <td colSpan={6} className="text-center py-8 text-slate-500 font-medium">
                       No entry/exit movements recorded for this vehicle yet.
                     </td>
                   </tr>
@@ -742,7 +752,6 @@ export const VehicleMasterPage: React.FC = () => {
                         <StatusBadge status={m.decision} />
                       </td>
                       <td className="p-3 font-mono text-slate-700">{m.barrierStatus}</td>
-                      <td className="p-3 text-slate-800">{m.driverName || '—'}</td>
                       <td className="p-3">
                         <span className="text-[10px] text-emerald-700 font-mono font-bold">
                           ANPR CAMERA

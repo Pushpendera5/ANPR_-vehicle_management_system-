@@ -11,7 +11,7 @@ import {
   FileSpreadsheet,
   Trash2,
 } from 'lucide-react';
-import { visitorsApi, mastersApi, integrationApi, authApi } from '../services/api';
+import { visitorsApi, mastersApi, integrationApi, authApi, exportReportToExcel } from '../services/api';
 import type { Visitor, VisitorVisit, Gate, Department, User } from '../types';
 import { DataTable, Column } from '../components/common/DataTable';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -27,6 +27,7 @@ export const VisitorMasterPage: React.FC = () => {
   const [systemUsers, setSystemUsers] = useState<User[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
   const [enrolledFacePhoto, setEnrolledFacePhoto] = useState<string>('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -209,18 +210,28 @@ export const VisitorMasterPage: React.FC = () => {
         visitorId: selectedVisitor.id,
         gateId: checkInGateId,
         passNumber: checkInPassNumber,
-        vehicleNumber: checkInVehicleNumber,
         remarks: checkInRemarks,
       });
       if (res.success) {
         setIsCheckInOpen(false);
         setCheckInPassNumber('');
-        setCheckInVehicleNumber('');
         setCheckInRemarks('');
         loadData();
       }
     } catch (err: any) {
       setFormError(err.response?.data?.message || 'Check-in failed. Verify authorization and validity.');
+    }
+  };
+
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      await exportReportToExcel('visitors');
+    } catch (err) {
+      console.error('Failed to export visitor report', err);
+      alert('Export failed. Please check network and login.');
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -408,14 +419,14 @@ export const VisitorMasterPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <a
-            href="/api/v1/reports/visitors/export"
-            download
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 transition"
+          <button
+            onClick={handleExportExcel}
+            disabled={isExporting}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer disabled:opacity-50"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-            Export Excel
-          </a>
+            <span>{isExporting ? 'Exporting...' : 'Export Excel'}</span>
+          </button>
           <button
             onClick={() => {
               setFormError('');
@@ -807,19 +818,6 @@ export const VisitorMasterPage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-                Visitor Vehicle Number (If accompanying vehicle)
-              </label>
-              <input
-                type="text"
-                placeholder="Optional vehicle plate..."
-                value={checkInVehicleNumber}
-                onChange={(e) => setCheckInVehicleNumber(e.target.value)}
-                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-none px-3 py-2 text-sm text-slate-900 dark:text-white font-mono uppercase focus:border-purple-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
                 Entry Remarks
               </label>
               <input
@@ -911,13 +909,12 @@ export const VisitorMasterPage: React.FC = () => {
                   <th className="p-2.5">In Time</th>
                   <th className="p-2.5">Out Time</th>
                   <th className="p-2.5">Status</th>
-                  <th className="p-2.5">Vehicle</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-purple-100/40 dark:divide-slate-800/60">
                 {visitsHistory.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-8 text-slate-500">
+                    <td colSpan={6} className="text-center py-8 text-slate-500">
                       No visits recorded yet for this visitor identity.
                     </td>
                   </tr>
@@ -936,7 +933,6 @@ export const VisitorMasterPage: React.FC = () => {
                       <td className="p-3">
                         <StatusBadge status={vv.status} />
                       </td>
-                      <td className="p-3 font-mono text-slate-600 dark:text-slate-400">{vv.vehicleNumber || '—'}</td>
                     </tr>
                   ))
                 )}

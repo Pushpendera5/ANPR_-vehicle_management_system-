@@ -9,7 +9,7 @@ import {
   Trash2,
   CheckCircle,
 } from 'lucide-react';
-import { employeesApi, mastersApi, integrationApi } from '../services/api';
+import { employeesApi, mastersApi, integrationApi, exportReportToExcel } from '../services/api';
 import type { Employee, AttendanceEvent, Department, Shift, Rank } from '../types';
 import { DataTable, Column } from '../components/common/DataTable';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -23,6 +23,7 @@ export const EmployeeMasterPage: React.FC = () => {
   const [ranks, setRanks] = useState<Rank[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
   const [enrolledFacePhoto, setEnrolledFacePhoto] = useState<string>('');
   const [search, setSearch] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('');
@@ -320,14 +321,24 @@ export const EmployeeMasterPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <a
-            href="/api/v1/reports/attendance/export"
-            download
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 transition"
+          <button
+            onClick={async () => {
+              try {
+                setIsExporting(true);
+                await exportReportToExcel('attendance');
+              } catch (err) {
+                console.error('Failed to export attendance report', err);
+                alert('Export failed. Please check network and login.');
+              } finally {
+                setIsExporting(false);
+              }
+            }}
+            disabled={isExporting}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded border border-slate-300 dark:border-slate-700 transition cursor-pointer disabled:opacity-50"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-            Export Excel
-          </a>
+            <span>{isExporting ? 'Exporting...' : 'Export Excel'}</span>
+          </button>
           <button
             onClick={() => {
               setFormData({

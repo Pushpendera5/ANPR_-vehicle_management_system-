@@ -26,11 +26,14 @@ public class AttendanceController : ControllerBase
     [HttpGet("sessions")]
     public async Task<IActionResult> GetAttendanceSessions(
         [FromQuery] DateTime? date,
+        [FromQuery] DateTime? fromDate,
+        [FromQuery] DateTime? toDate,
+        [FromQuery] string? search,
         [FromQuery] string? department,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 15)
     {
-        var result = await _attendanceService.GetAttendanceSessionsAsync(date, department, page, pageSize);
+        var result = await _attendanceService.GetAttendanceSessionsAsync(date, fromDate, toDate, search, department, page, pageSize);
         return Ok(ApiResponse<PagedResult<AttendanceSessionDto>>.Ok(result));
     }
 

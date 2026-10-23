@@ -551,12 +551,62 @@ public class VisitorService : IVisitorService
         };
     }
 
-    public async Task<PagedResult<VisitorVisitDto>> GetVisitorVisitsAsync(Guid? visitorId, int page, int pageSize)
+    public async Task<PagedResult<VisitorVisitDto>> GetVisitorVisitsAsync(
+        Guid? visitorId,
+        string? search = null,
+        DateTimeOffset? fromDate = null,
+        DateTimeOffset? toDate = null,
+        string? status = null,
+        Guid? gateId = null,
+        int page = 1,
+        int pageSize = 15)
     {
         var query = _db.VisitorVisits.AsNoTracking().Include(v => v.Visitor).Include(v => v.Gate).AsQueryable();
         if (visitorId.HasValue)
         {
             query = query.Where(v => v.VisitorId == visitorId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(v =>
+                (v.PassNumber != null && v.PassNumber.Contains(term)) ||
+                v.VisitNumber.Contains(term) ||
+                (v.Visitor != null && (v.Visitor.Name.Contains(term) || v.Visitor.IdNumber.Contains(term) || v.Visitor.MobileNumber.Contains(term) || (v.Visitor.HostDepartment != null && v.Visitor.HostDepartment.Contains(term)))) ||
+                v.HostName.Contains(term) ||
+                v.Purpose.Contains(term) ||
+                (v.VehicleNumber != null && v.VehicleNumber.Contains(term)) ||
+                (v.GateName != null && v.GateName.Contains(term)));
+        }
+
+        if (fromDate.HasValue)
+        {
+            var from = fromDate.Value.ToIst();
+            query = query.Where(v => v.InTime >= from);
+        }
+
+        if (toDate.HasValue)
+        {
+            var to = toDate.Value.ToIst();
+            if (to.TimeOfDay == TimeSpan.Zero)
+            {
+                to = to.Date.AddDays(1).AddTicks(-1);
+            }
+            query = query.Where(v => v.InTime <= to);
+        }
+
+        if (gateId.HasValue)
+        {
+            query = query.Where(v => v.GateId == gateId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            if (Enum.TryParse<VisitorVisitStatus>(status, true, out var st))
+            {
+                query = query.Where(v => v.Status == st);
+            }
         }
 
         var total = await query.CountAsync();

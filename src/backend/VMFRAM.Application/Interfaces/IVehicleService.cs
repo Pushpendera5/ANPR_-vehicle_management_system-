@@ -13,6 +13,14 @@ public interface IVehicleService
     Task<bool> ActivateVehicleAsync(Guid id, string username);
     Task<bool> DeactivateVehicleAsync(Guid id, DeactivateVehicleDto dto, string username);
     Task<bool> ArchiveVehicleAsync(Guid id, string username);
-    Task<PagedResult<VehicleMovementDto>> GetVehicleMovementsAsync(Guid? vehicleId, int page, int pageSize);
+    Task<PagedResult<VehicleMovementDto>> GetVehicleMovementsAsync(
+        Guid? vehicleId,
+        string? search = null,
+        DateTimeOffset? fromDate = null,
+        DateTimeOffset? toDate = null,
+        string? direction = null,
+        Guid? gateId = null,
+        int page = 1,
+        int pageSize = 15);
     Task<VehicleMovementDto> RecordMovementAsync(CreateVehicleMovementDto dto, string username);
 }

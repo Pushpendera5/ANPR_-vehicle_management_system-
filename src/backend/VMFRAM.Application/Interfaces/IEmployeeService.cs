@@ -19,7 +19,14 @@ public interface IEmployeeService
 
 public interface IAttendanceService
 {
-    Task<PagedResult<AttendanceSessionDto>> GetAttendanceSessionsAsync(DateTime? date, string? department, int page, int pageSize);
+    Task<PagedResult<AttendanceSessionDto>> GetAttendanceSessionsAsync(
+        DateTime? date = null,
+        DateTime? fromDate = null,
+        DateTime? toDate = null,
+        string? search = null,
+        string? department = null,
+        int page = 1,
+        int pageSize = 15);
     Task<AttendanceEventDto> ProcessAttendanceEventAsync(AttendanceIngestionContract contract);
     Task<bool> CorrectAttendanceAsync(AttendanceCorrectionRequestDto dto, string username);
     Task<List<AttendanceSessionDto>> GetTodayAttendanceSummaryAsync();

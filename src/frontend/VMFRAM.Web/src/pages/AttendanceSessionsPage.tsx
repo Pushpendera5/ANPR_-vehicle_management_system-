@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import {
   CalendarCheck,
   FileSpreadsheet,
+  Search,
+  Calendar,
+  RotateCcw,
 } from 'lucide-react';
-import { attendanceApi } from '../services/api';
+import { attendanceApi, exportReportToExcel } from '../services/api';
 import type { AttendanceSession } from '../types';
 import { DataTable, Column } from '../components/common/DataTable';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -15,8 +18,13 @@ export const AttendanceSessionsPage: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(1);
   const [date, setDate] = useState<string>(() => toLocalDateTimeInputString().slice(0, 10));
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [department, setDepartment] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Correction Modal
   const [isCorrectionOpen, setIsCorrectionOpen] = useState(false);
@@ -26,12 +34,24 @@ export const AttendanceSessionsPage: React.FC = () => {
   const [correctionReason, setCorrectionReason] = useState('');
   const [formError, setFormError] = useState('');
 
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const loadSessions = async () => {
     setIsLoading(true);
     try {
       const res = await attendanceApi.getSessions({
-        date: date ? new Date(date).toISOString() : undefined,
-        department,
+        date: (!fromDate && !toDate && date) ? new Date(date).toISOString() : undefined,
+        fromDate: fromDate ? new Date(fromDate).toISOString() : undefined,
+        toDate: toDate ? new Date(toDate).toISOString() : undefined,
+        search: debouncedSearch || undefined,
+        department: department || undefined,
         page,
         pageSize: 15,
       });
@@ -48,7 +68,34 @@ export const AttendanceSessionsPage: React.FC = () => {
 
   useEffect(() => {
     loadSessions();
-  }, [page, date, department]);
+  }, [page, date, fromDate, toDate, debouncedSearch, department]);
+
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      await exportReportToExcel(
+        'attendance',
+        fromDate ? new Date(fromDate).toISOString() : (date ? new Date(date).toISOString() : undefined),
+        toDate ? new Date(toDate).toISOString() : undefined,
+        debouncedSearch
+      );
+    } catch (err) {
+      console.error('Failed to export attendance sessions', err);
+      alert('Export failed. Please check network and login.');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setDebouncedSearch('');
+    setFromDate('');
+    setToDate('');
+    setDate(toLocalDateTimeInputString().slice(0, 10));
+    setDepartment('');
+    setPage(1);
+  };
 
   const handleCorrect = async (e: React.FormEvent) => {
     e.preventDefault();

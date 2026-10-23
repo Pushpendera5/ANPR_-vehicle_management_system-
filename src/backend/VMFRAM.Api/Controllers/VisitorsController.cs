@@ -111,14 +111,21 @@ public class VisitorsController : ControllerBase
     [HttpGet("{id:guid}/visits")]
     public async Task<IActionResult> GetVisitorVisits(Guid id, [FromQuery] int page = 1, [FromQuery] int pageSize = 15)
     {
-        var result = await _visitorService.GetVisitorVisitsAsync(id, page, pageSize);
+        var result = await _visitorService.GetVisitorVisitsAsync(id, page: page, pageSize: pageSize);
         return Ok(ApiResponse<PagedResult<VisitorVisitDto>>.Ok(result));
     }
 
     [HttpGet("visits/all")]
-    public async Task<IActionResult> GetAllVisits([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetAllVisits(
+        [FromQuery] string? search,
+        [FromQuery] DateTimeOffset? fromDate,
+        [FromQuery] DateTimeOffset? toDate,
+        [FromQuery] string? status,
+        [FromQuery] Guid? gateId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
-        var result = await _visitorService.GetVisitorVisitsAsync(null, page, pageSize);
+        var result = await _visitorService.GetVisitorVisitsAsync(null, search, fromDate, toDate, status, gateId, page, pageSize);
         return Ok(ApiResponse<PagedResult<VisitorVisitDto>>.Ok(result));
     }
 

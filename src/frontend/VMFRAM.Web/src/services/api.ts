@@ -183,7 +183,7 @@ export const vehiclesApi = {
     const res = await api.get<ApiResponse<PagedResult<VehicleMovement>>>(`/vehicles/${id}/movements`, { params });
     return res.data;
   },
-  getAllMovements: async (params?: { page?: number; pageSize?: number }) => {
+  getAllMovements: async (params?: { search?: string; fromDate?: string; toDate?: string; direction?: string; gateId?: string; page?: number; pageSize?: number }) => {
     const res = await api.get<ApiResponse<PagedResult<VehicleMovement>>>('/vehicles/movements/all', { params });
     return res.data;
   },
@@ -235,7 +235,7 @@ export const visitorsApi = {
     const res = await api.get<ApiResponse<PagedResult<VisitorVisit>>>(`/visitors/${visitorId}/visits`, { params });
     return res.data;
   },
-  getAllVisits: async (params?: { page?: number; pageSize?: number }) => {
+  getAllVisits: async (params?: { search?: string; fromDate?: string; toDate?: string; status?: string; gateId?: string; page?: number; pageSize?: number }) => {
     const res = await api.get<ApiResponse<PagedResult<VisitorVisit>>>('/visitors/visits/all', { params });
     return res.data;
   },
@@ -289,7 +289,7 @@ export const employeesApi = {
 
 // Attendance
 export const attendanceApi = {
-  getSessions: async (params?: { date?: string; department?: string; page?: number; pageSize?: number }) => {
+  getSessions: async (params?: { date?: string; fromDate?: string; toDate?: string; search?: string; department?: string; page?: number; pageSize?: number }) => {
     const res = await api.get<ApiResponse<PagedResult<AttendanceSession>>>('/attendance/sessions', { params });
     return res.data;
   },
@@ -548,16 +548,41 @@ export const integrationApi = {
 
 // Reports
 export const reportsApi = {
-  exportCsv: async (type: string, fromDate?: string, toDate?: string) => {
+  exportCsv: async (type: string, fromDate?: string, toDate?: string, searchTerm?: string, gateId?: string) => {
     const params: Record<string, string> = {};
     if (fromDate) params.FromDate = fromDate;
     if (toDate) params.ToDate = toDate;
+    if (searchTerm) params.SearchTerm = searchTerm;
+    if (gateId) params.GateId = gateId;
     const res = await api.get(`/reports/${type}/export`, {
       params,
       responseType: 'blob',
     });
     return res.data;
   },
+};
+
+/**
+ * Universal Authenticated Excel / CSV Downloader
+ * Downloads verified reports through JWT Bearer authentication and triggers clean file save
+ */
+export const exportReportToExcel = async (
+  type: 'vehicles' | 'visitors' | 'attendance',
+  fromDate?: string,
+  toDate?: string,
+  searchTerm?: string,
+  gateId?: string
+) => {
+  const blob = await reportsApi.exportCsv(type, fromDate, toDate, searchTerm, gateId);
+  const url = window.URL.createObjectURL(new Blob([blob], { type: 'text/csv;charset=utf-8;' }));
+  const link = document.createElement('a');
+  link.href = url;
+  const timestamp = new Date().toISOString().slice(0, 10);
+  link.setAttribute('download', `${type}_report_${timestamp}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode?.removeChild(link);
+  window.URL.revokeObjectURL(url);
 };
 
 // Audit Logs

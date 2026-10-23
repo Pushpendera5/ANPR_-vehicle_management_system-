@@ -264,12 +264,62 @@ public class VehicleService : IVehicleService
         return true;
     }
 
-    public async Task<PagedResult<VehicleMovementDto>> GetVehicleMovementsAsync(Guid? vehicleId, int page, int pageSize)
+    public async Task<PagedResult<VehicleMovementDto>> GetVehicleMovementsAsync(
+        Guid? vehicleId,
+        string? search = null,
+        DateTimeOffset? fromDate = null,
+        DateTimeOffset? toDate = null,
+        string? direction = null,
+        Guid? gateId = null,
+        int page = 1,
+        int pageSize = 15)
     {
         var query = _db.VehicleMovements.AsNoTracking().Include(m => m.Vehicle).AsQueryable();
         if (vehicleId.HasValue)
         {
             query = query.Where(m => m.VehicleId == vehicleId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            var norm = NormalizePlate(term);
+            query = query.Where(m =>
+                m.VehicleNumber.Contains(term) ||
+                (norm.Length > 0 && m.VehicleNumber.Contains(norm)) ||
+                (m.DriverName != null && m.DriverName.Contains(term)) ||
+                (m.DriverMobile != null && m.DriverMobile.Contains(term)) ||
+                (m.GateName != null && m.GateName.Contains(term)) ||
+                (m.Vehicle != null && (m.Vehicle.OwnerName.Contains(term) || m.Vehicle.OwnerOrganisation.Contains(term) || m.Vehicle.VehicleType.Contains(term))));
+        }
+
+        if (fromDate.HasValue)
+        {
+            var from = fromDate.Value.ToIst();
+            query = query.Where(m => m.MovementTime >= from);
+        }
+
+        if (toDate.HasValue)
+        {
+            var to = toDate.Value.ToIst();
+            if (to.TimeOfDay == TimeSpan.Zero)
+            {
+                to = to.Date.AddDays(1).AddTicks(-1);
+            }
+            query = query.Where(m => m.MovementTime <= to);
+        }
+
+        if (gateId.HasValue)
+        {
+            query = query.Where(m => m.GateId == gateId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(direction))
+        {
+            if (Enum.TryParse<MovementDirection>(direction, true, out var dir))
+            {
+                query = query.Where(m => m.Direction == dir);
+            }
         }
 
         var total = await query.CountAsync();

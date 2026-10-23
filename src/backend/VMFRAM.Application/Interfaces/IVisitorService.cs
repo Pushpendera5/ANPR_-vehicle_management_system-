@@ -14,7 +14,15 @@ public interface IVisitorService
     Task<bool> RejectVisitorAsync(Guid id, VisitorApprovalActionDto dto, string username);
     Task<VisitorVisitDto> CheckInVisitorAsync(CheckInVisitorDto dto, string username);
     Task<VisitorVisitDto> CheckOutVisitorAsync(Guid visitId, CheckOutVisitorDto dto, string username);
-    Task<PagedResult<VisitorVisitDto>> GetVisitorVisitsAsync(Guid? visitorId, int page, int pageSize);
+    Task<PagedResult<VisitorVisitDto>> GetVisitorVisitsAsync(
+        Guid? visitorId,
+        string? search = null,
+        DateTimeOffset? fromDate = null,
+        DateTimeOffset? toDate = null,
+        string? status = null,
+        Guid? gateId = null,
+        int page = 1,
+        int pageSize = 15);
     Task<List<VisitorDto>> GetExpiringPermissionsAsync(int daysThreshold);
     Task<List<VisitorVisitDto>> GetCurrentlyInsideVisitorsAsync();
 }
