@@ -59,6 +59,7 @@ public class AttendanceSessionDto
     public string EmployeeName { get; set; } = string.Empty;
     public string Rank { get; set; } = string.Empty;
     public string UnitBranch { get; set; } = string.Empty;
+    public string? Appointment { get; set; }
     public DateTime Date { get; set; }
     public string? ShiftName { get; set; }
     public DateTimeOffset? FirstInTime { get; set; }

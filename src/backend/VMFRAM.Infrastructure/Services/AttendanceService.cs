@@ -52,6 +52,7 @@ public class AttendanceService : IAttendanceService
             EmployeeName = s.Employee?.Name ?? string.Empty,
             Rank = s.Employee?.Rank ?? string.Empty,
             UnitBranch = s.Employee?.UnitBranch ?? string.Empty,
+            Appointment = s.Employee?.Appointment ?? "—",
             Date = s.Date,
             ShiftName = s.Shift?.ShiftName,
             FirstInTime = s.FirstInTime,

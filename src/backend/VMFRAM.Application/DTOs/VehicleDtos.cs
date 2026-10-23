@@ -64,6 +64,9 @@ public class VehicleMovementDto
     public string? PlateImageUrl { get; set; }
     public bool IsSimulated { get; set; }
     public string RecordedBy { get; set; } = string.Empty;
+    public string? OwnerName { get; set; }
+    public string? OwnerOrganisation { get; set; }
+    public string? VehicleType { get; set; }
 }
 
 public class CreateVehicleMovementDto

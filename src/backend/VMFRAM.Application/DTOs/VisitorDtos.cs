@@ -85,6 +85,9 @@ public class VisitorVisitDto
     public string? ExitedBy { get; set; }
     public string? VehicleNumber { get; set; }
     public string? Remarks { get; set; }
+    public string? IdType { get; set; }
+    public string? MobileNumber { get; set; }
+    public string? HostDepartment { get; set; }
 }
 
 public class CheckInVisitorDto

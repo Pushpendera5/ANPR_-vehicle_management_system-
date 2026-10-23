@@ -107,16 +107,40 @@ export const ReportsPage: React.FC = () => {
     {
       header: 'Movement Time (IST)',
       render: (m) => (
-        <span className="font-mono text-xs text-slate-700 dark:text-slate-300 font-medium">
+        <span className="font-mono text-xs text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">
           {formatIstDateTime(m.movementTime)}
         </span>
       ),
     },
     {
-      header: 'Vehicle No.',
+      header: 'Vehicle Number',
       render: (m) => (
         <span className="font-mono font-bold text-slate-800 dark:text-slate-100 text-xs">
           {m.vehicleNumber}
+        </span>
+      ),
+    },
+    {
+      header: 'Vehicle Type',
+      render: (m) => (
+        <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+          {m.vehicleType || '—'}
+        </span>
+      ),
+    },
+    {
+      header: 'Unit / Branch',
+      render: (m) => (
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
+          {m.ownerOrganisation || '—'}
+        </span>
+      ),
+    },
+    {
+      header: 'Owner / Officer Name',
+      render: (m) => (
+        <span className="text-xs font-semibold text-slate-900 dark:text-white">
+          {m.ownerName || '—'}
         </span>
       ),
     },
@@ -144,8 +168,20 @@ export const ReportsPage: React.FC = () => {
       render: (m) => <span className="text-xs font-semibold text-slate-900 dark:text-white">{m.driverName || '—'}</span>,
     },
     {
+      header: 'Driver Mobile',
+      render: (m) => <span className="font-mono text-xs text-slate-700 dark:text-slate-300">{m.driverMobile || '—'}</span>,
+    },
+    {
       header: 'Access Decision',
       render: (m) => <StatusBadge status={m.decision} />,
+    },
+    {
+      header: 'Barrier Status',
+      render: (m) => (
+        <span className={`font-mono text-xs font-semibold ${m.barrierStatus === 'Opened' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>
+          {m.barrierStatus || 'Closed'}
+        </span>
+      ),
     },
     {
       header: 'Photo',
@@ -175,7 +211,7 @@ export const ReportsPage: React.FC = () => {
   // Visitor columns
   const visitorColumns: Column<VisitorVisit>[] = [
     {
-      header: 'Pass / Visit No.',
+      header: 'Pass Number',
       render: (v) => (
         <span className="font-mono font-bold text-purple-600 dark:text-purple-400 text-xs block">{v.passNumber || v.visitNumber}</span>
       ),
@@ -183,10 +219,29 @@ export const ReportsPage: React.FC = () => {
     {
       header: 'Visitor Name',
       render: (v) => (
-        <div>
-          <span className="text-xs font-bold text-slate-900 dark:text-white block">{v.visitorName}</span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">ID: {v.visitorIdNumber}</span>
-        </div>
+        <span className="text-xs font-bold text-slate-900 dark:text-white block">{v.visitorName}</span>
+      ),
+    },
+    {
+      header: 'ID Type',
+      render: (v) => (
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
+          {v.idType || 'Aadhaar'}
+        </span>
+      ),
+    },
+    {
+      header: 'ID Number',
+      render: (v) => (
+        <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+          {v.visitorIdNumber}
+        </span>
+      ),
+    },
+    {
+      header: 'Mobile Number',
+      render: (v) => (
+        <span className="font-mono text-xs text-slate-700 dark:text-slate-300 font-medium">{v.mobileNumber || '—'}</span>
       ),
     },
     {
@@ -195,12 +250,22 @@ export const ReportsPage: React.FC = () => {
       className: 'text-slate-800 dark:text-slate-200 text-xs font-bold',
     },
     {
+      header: 'Host Department',
+      render: (v) => (
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">{v.hostDepartment || '—'}</span>
+      ),
+    },
+    {
       header: 'Purpose of Visit',
       accessor: 'purpose',
       className: 'text-slate-600 dark:text-slate-300 text-xs font-medium',
     },
     {
-      header: 'Gate Location',
+      header: 'Vehicle Number',
+      render: (v) => <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400">{v.vehicleNumber || 'Pedestrian'}</span>,
+    },
+    {
+      header: 'Gate Checkpoint',
       render: (v) => (
         <div>
           <span className="font-semibold text-slate-800 dark:text-slate-200 block text-xs">{v.gateName || 'Main Gate'}</span>
@@ -211,7 +276,7 @@ export const ReportsPage: React.FC = () => {
     {
       header: 'In Time (IST)',
       render: (v) => (
-        <div className="flex items-center gap-1 font-mono text-xs text-emerald-600 dark:text-emerald-400">
+        <div className="flex items-center gap-1 font-mono text-xs text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
           <Clock className="w-3 h-3 shrink-0" />
           <span>{formatIstTime(v.inTime)}</span>
         </div>
@@ -220,7 +285,7 @@ export const ReportsPage: React.FC = () => {
     {
       header: 'Out Time (IST)',
       render: (v) => (
-        <span className="font-mono text-xs text-blue-600 dark:text-blue-400">
+        <span className="font-mono text-xs text-blue-600 dark:text-blue-400 whitespace-nowrap">
           {formatIstTime(v.outTime)}
         </span>
       ),
@@ -230,17 +295,13 @@ export const ReportsPage: React.FC = () => {
       render: (v) => (
         <span
           className={`inline-flex items-center gap-1 text-xs font-bold ${
-            v.status === 'Inside' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'
+            v.status === 'Inside' || v.status === '1' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'
           }`}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-          {v.status === 'Inside' ? 'Inside Compound' : 'Departed'}
+          {v.status === 'Inside' || v.status === '1' ? 'Inside Compound' : 'Departed'}
         </span>
       ),
-    },
-    {
-      header: 'Vehicle No.',
-      render: (v) => <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400">{v.vehicleNumber || 'Pedestrian'}</span>,
     },
   ];
 
@@ -249,7 +310,7 @@ export const ReportsPage: React.FC = () => {
     {
       header: 'Date (IST)',
       render: (s) => (
-        <span className="font-mono text-xs text-slate-700 dark:text-slate-300 font-semibold">
+        <span className="font-mono text-xs text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
           {formatIstDate(s.date)}
         </span>
       ),
@@ -260,18 +321,27 @@ export const ReportsPage: React.FC = () => {
       className: 'font-mono font-bold text-purple-600 dark:text-purple-400 text-xs',
     },
     {
+      header: 'Rank',
+      render: (s) => (
+        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{s.rank || '—'}</span>
+      ),
+    },
+    {
       header: 'Personnel Name',
       render: (s) => (
-        <div>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold block">{s.rank}</span>
-          <span className="text-xs font-bold text-slate-900 dark:text-white">{s.employeeName}</span>
-        </div>
+        <span className="text-xs font-bold text-slate-900 dark:text-white">{s.employeeName}</span>
       ),
     },
     {
       header: 'Unit / Branch',
       accessor: 'unitBranch',
       className: 'text-slate-800 dark:text-slate-200 text-xs font-medium',
+    },
+    {
+      header: 'Appointment',
+      render: (s) => (
+        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">{s.appointment || '—'}</span>
+      ),
     },
     {
       header: 'Shift Plan',
@@ -281,7 +351,7 @@ export const ReportsPage: React.FC = () => {
     {
       header: 'First In (IST)',
       render: (s) => (
-        <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+        <span className="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
           {formatIstTime(s.firstInTime)}
         </span>
       ),
@@ -289,7 +359,7 @@ export const ReportsPage: React.FC = () => {
     {
       header: 'Last Out (IST)',
       render: (s) => (
-        <span className="font-mono text-xs text-blue-600 dark:text-blue-400 font-medium">
+        <span className="font-mono text-xs text-blue-600 dark:text-blue-400 font-medium whitespace-nowrap">
           {formatIstTime(s.lastOutTime)}
         </span>
       ),

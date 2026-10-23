@@ -1198,6 +1198,184 @@ GO
 
 
 -- -----------------------------------------------------------------------------------------
+
+-- ==============================================================================
+-- 29. TABLE: UserNotifications
+-- ==============================================================================
+IF OBJECT_ID(N'[dbo].[UserNotifications]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[UserNotifications] (
+        [Id] uniqueidentifier NOT NULL,
+        [TargetUserId] nvarchar(450) NOT NULL DEFAULT '',
+        [TargetUsername] nvarchar(450) NOT NULL DEFAULT '',
+        [Title] nvarchar(200) NOT NULL,
+        [Message] nvarchar(1000) NOT NULL,
+        [Category] nvarchar(50) NOT NULL DEFAULT 'VisitorPass',
+        [ReferenceId] nvarchar(100) NULL,
+        [IsRead] bit NOT NULL DEFAULT 0,
+        [CreatedAt] datetimeoffset NOT NULL,
+        CONSTRAINT [PK_UserNotifications] PRIMARY KEY ([Id])
+    );
+    PRINT '>>> Created table [dbo].[UserNotifications]';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserNotifications_TargetUsername' AND object_id = OBJECT_ID(N'[dbo].[UserNotifications]'))
+BEGIN
+    CREATE INDEX [IX_UserNotifications_TargetUsername] ON [dbo].[UserNotifications] ([TargetUsername]);
+    PRINT '>>> Created index [IX_UserNotifications_TargetUsername] on [UserNotifications]';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_UserNotifications_TargetUsername_IsRead' AND object_id = OBJECT_ID(N'[dbo].[UserNotifications]'))
+BEGIN
+    CREATE INDEX [IX_UserNotifications_TargetUsername_IsRead] ON [dbo].[UserNotifications] ([TargetUsername], [IsRead]);
+    PRINT '>>> Created index [IX_UserNotifications_TargetUsername_IsRead] on [UserNotifications]';
+END
+GO
+
+-- ==============================================================================
+-- 30. TABLE: Lanes
+-- ==============================================================================
+IF OBJECT_ID(N'[dbo].[Lanes]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[Lanes] (
+        [Id] uniqueidentifier NOT NULL,
+        [LaneName] nvarchar(100) NOT NULL,
+        [Direction] nvarchar(max) NOT NULL,
+        [Location] nvarchar(max) NOT NULL,
+        [GateId] uniqueidentifier NULL,
+        [CameraIp] nvarchar(50) NOT NULL,
+        [CameraPort] int NOT NULL,
+        [CameraUsername] nvarchar(max) NULL,
+        [CameraPassword] nvarchar(max) NULL,
+        [ControllerIp] nvarchar(50) NOT NULL,
+        [ControllerPort] int NOT NULL,
+        [RelayChannel] nvarchar(max) NOT NULL,
+        [PulseDurationMs] int NOT NULL,
+        [OnlineStatus] nvarchar(max) NOT NULL,
+        [IsActive] bit NOT NULL,
+        [CreatedAt] datetimeoffset NOT NULL,
+        [CreatedBy] nvarchar(max) NULL,
+        [UpdatedAt] datetimeoffset NULL,
+        [UpdatedBy] nvarchar(max) NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetimeoffset NULL,
+        [DeletedBy] nvarchar(max) NULL,
+        CONSTRAINT [PK_Lanes] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Lanes_Gates_GateId] FOREIGN KEY ([GateId]) REFERENCES [Gates] ([Id]) ON DELETE SET NULL
+    );
+    PRINT '>>> Created table [dbo].[Lanes]';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Lanes_GateId' AND object_id = OBJECT_ID(N'[dbo].[Lanes]'))
+BEGIN
+    CREATE INDEX [IX_Lanes_GateId] ON [dbo].[Lanes] ([GateId]);
+    PRINT '>>> Created index [IX_Lanes_GateId] on [Lanes]';
+END
+GO
+
+-- ==============================================================================
+-- 31. TABLE: Ranks
+-- ==============================================================================
+IF OBJECT_ID(N'[dbo].[Ranks]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[Ranks] (
+        [Id] uniqueidentifier NOT NULL,
+        [RankCode] nvarchar(50) NOT NULL,
+        [RankName] nvarchar(100) NOT NULL,
+        [Category] nvarchar(50) NOT NULL,
+        [SeniorityOrder] int NOT NULL,
+        [IsActive] bit NOT NULL,
+        [Description] nvarchar(max) NULL,
+        [CreatedAt] datetimeoffset NOT NULL,
+        [CreatedBy] nvarchar(max) NULL,
+        [UpdatedAt] datetimeoffset NULL,
+        [UpdatedBy] nvarchar(max) NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetimeoffset NULL,
+        [DeletedBy] nvarchar(max) NULL,
+        CONSTRAINT [PK_Ranks] PRIMARY KEY ([Id])
+    );
+    PRINT '>>> Created table [dbo].[Ranks]';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Ranks_RankCode' AND object_id = OBJECT_ID(N'[dbo].[Ranks]'))
+BEGIN
+    CREATE UNIQUE INDEX [IX_Ranks_RankCode] ON [dbo].[Ranks] ([RankCode]);
+    PRINT '>>> Created index [IX_Ranks_RankCode] on [Ranks]';
+END
+GO
+
+-- ==============================================================================
+-- 32. TABLE: Appointments
+-- ==============================================================================
+IF OBJECT_ID(N'[dbo].[Appointments]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[Appointments] (
+        [Id] uniqueidentifier NOT NULL,
+        [AppointmentCode] nvarchar(50) NOT NULL,
+        [AppointmentName] nvarchar(100) NOT NULL,
+        [Category] nvarchar(50) NOT NULL,
+        [SeniorityLevel] int NOT NULL,
+        [IsActive] bit NOT NULL,
+        [Description] nvarchar(max) NULL,
+        [CreatedAt] datetimeoffset NOT NULL,
+        [CreatedBy] nvarchar(max) NULL,
+        [UpdatedAt] datetimeoffset NULL,
+        [UpdatedBy] nvarchar(max) NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetimeoffset NULL,
+        [DeletedBy] nvarchar(max) NULL,
+        CONSTRAINT [PK_Appointments] PRIMARY KEY ([Id])
+    );
+    PRINT '>>> Created table [dbo].[Appointments]';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Appointments_AppointmentCode' AND object_id = OBJECT_ID(N'[dbo].[Appointments]'))
+BEGIN
+    CREATE UNIQUE INDEX [IX_Appointments_AppointmentCode] ON [dbo].[Appointments] ([AppointmentCode]);
+    PRINT '>>> Created index [IX_Appointments_AppointmentCode] on [Appointments]';
+END
+GO
+
+-- ==============================================================================
+-- 33. TABLE: VisitPurposes
+-- ==============================================================================
+IF OBJECT_ID(N'[dbo].[VisitPurposes]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[VisitPurposes] (
+        [Id] uniqueidentifier NOT NULL,
+        [PurposeCode] nvarchar(50) NOT NULL,
+        [PurposeName] nvarchar(100) NOT NULL,
+        [Category] nvarchar(50) NOT NULL,
+        [RequiresEscort] bit NOT NULL,
+        [IsActive] bit NOT NULL,
+        [Description] nvarchar(max) NULL,
+        [CreatedAt] datetimeoffset NOT NULL,
+        [CreatedBy] nvarchar(max) NULL,
+        [UpdatedAt] datetimeoffset NULL,
+        [UpdatedBy] nvarchar(max) NULL,
+        [IsDeleted] bit NOT NULL,
+        [DeletedAt] datetimeoffset NULL,
+        [DeletedBy] nvarchar(max) NULL,
+        CONSTRAINT [PK_VisitPurposes] PRIMARY KEY ([Id])
+    );
+    PRINT '>>> Created table [dbo].[VisitPurposes]';
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_VisitPurposes_PurposeCode' AND object_id = OBJECT_ID(N'[dbo].[VisitPurposes]'))
+BEGIN
+    CREATE UNIQUE INDEX [IX_VisitPurposes_PurposeCode] ON [dbo].[VisitPurposes] ([PurposeCode]);
+    PRINT '>>> Created index [IX_VisitPurposes_PurposeCode] on [VisitPurposes]';
+END
+GO
+
+
 -- PART 3: MASTER BASELINE & SEED DATA
 -- -----------------------------------------------------------------------------------------
 SET ANSI_NULLS ON;
@@ -1335,6 +1513,63 @@ GO
 
 
 -- -----------------------------------------------------------------------------------------
+-- 7. Baseline Military & Garrison Ranks
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'GEN')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'GEN', 'General', 'Officers', 1, 1, 'Chief of Army Staff / Apex Commander', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'BRIG')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'BRIG', 'Brigadier', 'Officers', 4, 1, 'Brigade Commander / Station Commander', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'COL')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'COL', 'Colonel', 'Officers', 5, 1, 'Commanding Officer (CO)', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'MAJ')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'MAJ', 'Major', 'Officers', 7, 1, 'Company Commander', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'CAPT')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'CAPT', 'Captain', 'Officers', 8, 1, 'Adjutant / Technical Officer', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'SM')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'SM', 'Subedar Major', 'JCO', 10, 1, 'Senior JCO of Unit', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'HAV')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'HAV', 'Havildar', 'Other Ranks', 13, 1, 'Non-Commissioned Officer (NCO)', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Ranks] WHERE [RankCode] = 'SEP')
+    INSERT INTO [dbo].[Ranks] ([Id], [RankCode], [RankName], [Category], [SeniorityOrder], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'SEP', 'Sepoy / Soldier', 'Other Ranks', 16, 1, 'Infantry / Services Personnel', SYSDATETIMEOFFSET(), 0);
+GO
+
+-- 8. Baseline Appointments
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Appointments] WHERE [AppointmentCode] = 'CO')
+    INSERT INTO [dbo].[Appointments] ([Id], [AppointmentCode], [AppointmentName], [Category], [SeniorityLevel], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'CO', 'Commanding Officer', 'Command', 1, 1, 'Battalion / Station Commander', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Appointments] WHERE [AppointmentCode] = 'ADJ')
+    INSERT INTO [dbo].[Appointments] ([Id], [AppointmentCode], [AppointmentName], [Category], [SeniorityLevel], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'ADJ', 'Adjutant', 'Staff', 3, 1, 'Principal Discipline & Security Staff', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Appointments] WHERE [AppointmentCode] = 'BSO')
+    INSERT INTO [dbo].[Appointments] ([Id], [AppointmentCode], [AppointmentName], [Category], [SeniorityLevel], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'BSO', 'Base Security Officer', 'Security', 6, 1, 'Perimeter & Automated Gate Security Head', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Appointments] WHERE [AppointmentCode] = 'SENTRY-CDR')
+    INSERT INTO [dbo].[Appointments] ([Id], [AppointmentCode], [AppointmentName], [Category], [SeniorityLevel], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'SENTRY-CDR', 'Gate Sentry Commander', 'Security', 10, 1, 'Gate Post NCO in charge of sentries', SYSDATETIMEOFFSET(), 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Appointments] WHERE [AppointmentCode] = 'MTO')
+    INSERT INTO [dbo].[Appointments] ([Id], [AppointmentCode], [AppointmentName], [Category], [SeniorityLevel], [IsActive], [Description], [CreatedAt], [IsDeleted])
+    VALUES (NEWID(), 'MTO', 'Mechanical Transport Officer', 'Logistics', 11, 1, 'Fleet, Vehicles & Barrier Movement In-charge', SYSDATETIMEOFFSET(), 0);
+GO
+
+
 -- PART 4: HIGH-PERFORMANCE COVERING INDEXES
 -- -----------------------------------------------------------------------------------------
 SET ANSI_NULLS ON;

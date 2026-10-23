@@ -585,7 +585,10 @@ public class VisitorService : IVisitorService
             EnteredBy = v.EnteredBy,
             ExitedBy = v.ExitedBy,
             VehicleNumber = v.VehicleNumber,
-            Remarks = v.Remarks
+            Remarks = v.Remarks,
+            IdType = v.Visitor?.IdType ?? "—",
+            MobileNumber = v.Visitor?.MobileNumber ?? "—",
+            HostDepartment = v.Visitor?.HostDepartment ?? "—"
         }).ToList();
 
         return new PagedResult<VisitorVisitDto>(dtos, total, page, pageSize);

@@ -52,6 +52,9 @@ export interface VehicleMovement {
   plateImageUrl?: string | null;
   isSimulated: boolean;
   recordedBy: string;
+  ownerName?: string | null;
+  ownerOrganisation?: string | null;
+  vehicleType?: string | null;
 }
 
 export interface Visitor {
@@ -97,6 +100,9 @@ export interface VisitorVisit {
   exitedBy?: string | null;
   vehicleNumber?: string | null;
   remarks?: string | null;
+  idType?: string | null;
+  mobileNumber?: string | null;
+  hostDepartment?: string | null;
 }
 
 export interface Employee {
@@ -130,6 +136,7 @@ export interface AttendanceSession {
   employeeName: string;
   rank: string;
   unitBranch: string;
+  appointment?: string | null;
   date: string;
   shiftName?: string | null;
   firstInTime?: string | null;

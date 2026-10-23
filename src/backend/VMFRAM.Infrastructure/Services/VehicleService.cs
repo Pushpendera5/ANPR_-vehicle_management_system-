@@ -266,7 +266,7 @@ public class VehicleService : IVehicleService
 
     public async Task<PagedResult<VehicleMovementDto>> GetVehicleMovementsAsync(Guid? vehicleId, int page, int pageSize)
     {
-        var query = _db.VehicleMovements.AsNoTracking().AsQueryable();
+        var query = _db.VehicleMovements.AsNoTracking().Include(m => m.Vehicle).AsQueryable();
         if (vehicleId.HasValue)
         {
             query = query.Where(m => m.VehicleId == vehicleId.Value);
@@ -296,7 +296,10 @@ public class VehicleService : IVehicleService
             ConfidenceScore = m.ConfidenceScore,
             PlateImageUrl = m.PlateImageUrl,
             IsSimulated = m.IsSimulated,
-            RecordedBy = m.RecordedBy
+            RecordedBy = m.RecordedBy,
+            OwnerName = m.Vehicle?.OwnerName ?? "—",
+            OwnerOrganisation = m.Vehicle?.OwnerOrganisation ?? "—",
+            VehicleType = m.Vehicle?.VehicleType ?? "—"
         }).ToList();
 
         return new PagedResult<VehicleMovementDto>(dtos, total, page, pageSize);
