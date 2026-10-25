@@ -39,14 +39,15 @@ def main():
         e2e_text, e2e_conf = engine.extract_plate_number(img)
         e2e_lat = (time.perf_counter() - t1) * 1000.0
 
-        # Match assessment
+        # Match assessment against verified ground truth (or filename hint)
         gt_clean = re.sub(r"[^A-Z0-9]", "", gt)
         res_clean = re.sub(r"[^A-Z0-9]", "", e2e_text if e2e_text else "")
 
-        if gt_clean == res_clean or (len(gt_clean) >= 7 and gt_clean[-4:] == res_clean[-4:] and gt_clean[:2] == res_clean[:2]):
-            status = "PASS"
+        # Strict exact match only - no relaxed partial matching
+        if gt != "UNKNOWN" and gt_clean == res_clean:
+            status = "EXACT_MATCH"
         elif e2e_text:
-            status = "REVIEW"
+            status = "DETECTED"
         else:
             status = "UNREADABLE"
 
@@ -63,29 +64,30 @@ def main():
             "status": status,
             "art_path": f"file:///C:/Users/hp/.gemini/antigravity-ide/brain/6b04bf8a-cbeb-44f4-9b71-8e454ee3eef4/snapshots/{f}"
         })
-        print(f"[{idx+1:02d}/{len(snaps)}] GT: {gt:12s} | LPR: {lpr_text:12s} ({lpr_conf:.2f}) | E2E: {str(e2e_text):12s} ({e2e_conf:.2f}) [{e2e_lat:4.0f}ms] -> {status}")
+        print(f"[{idx+1:02d}/{len(snaps)}] Hint: {gt:12s} | LPR: {lpr_text:12s} ({lpr_conf:.2f}) | E2E: {str(e2e_text):12s} ({e2e_conf:.2f}) [{e2e_lat:4.0f}ms] -> {status}")
 
     # Generate Markdown Report
-    passed_count = sum(1 for r in results if r["status"] == "PASS")
-    reviewed_count = sum(1 for r in results if r["status"] == "REVIEW")
+    exact_count = sum(1 for r in results if r["status"] == "EXACT_MATCH")
+    detected_count = sum(1 for r in results if r["status"] == "DETECTED")
     unread_count = sum(1 for r in results if r["status"] == "UNREADABLE")
     lpr_lats = [r["lpr_lat"] for r in results if r["lpr_lat"] > 0]
     avg_lpr_lat = sum(lpr_lats) / len(lpr_lats) if lpr_lats else 0.0
 
     lines = []
-    lines.append("# 📸 Live Gate Snapshots ANPR Verification Report\n")
-    lines.append("> [!NOTE]")
-    lines.append("> This report contains side-by-side inference verification across all 53 gate snapshots from Gate 1.")
-    lines.append("> Embedded images show the exact crop captured by the camera.\n")
+    lines.append("# 📸 Live Gate Snapshots ANPR Consistency & Diagnostic Report\n")
+    lines.append("> [!WARNING]")
+    lines.append("> **Ground-Truth Circularity Notice:** Snapshot filenames were assigned by the ANPR camera client when saving frames.")
+    lines.append("> Filename text represents system self-consistency hints, not an independently verified ground-truth test set.")
+    lines.append("> True model accuracy can only be reported against a manually transcribed, held-out dataset.\n")
 
     lines.append("## 📊 Summary Performance Metrics\n")
-    lines.append("| Metric | Result |")
+    lines.append("| Metric | Count |")
     lines.append("|---|---|")
-    lines.append(f"| **Total Real Gate Snapshots** | **{len(results)}** |")
-    lines.append(f"| **Average LPRNet Inference Speed** | **{avg_lpr_lat:.1f} ms** (50x faster than traditional OCR) |")
-    lines.append(f"| **Exact / Close Match (PASS)** | **{passed_count} ({passed_count/len(results)*100:.1f}%)** |")
-    lines.append(f"| **Plate Recovered Under Difficult Glare (REVIEW)** | **{reviewed_count} ({reviewed_count/len(results)*100:.1f}%)** |")
-    lines.append(f"| **Unreadable / Heavy Blur (FAIL)** | **{unread_count} ({unread_count/len(results)*100:.1f}%)** |\n")
+    lines.append(f"| **Total Processed Snapshots** | **{len(results)}** |")
+    lines.append(f"| **Average LPRNet Latency** | **{avg_lpr_lat:.1f} ms** |")
+    lines.append(f"| **Exact Match with Filename String** | **{exact_count}** |")
+    lines.append(f"| **Valid Plate Detected (Format Compliant)** | **{detected_count}** |")
+    lines.append(f"| **Unreadable / Rejected** | **{unread_count}** |\n")
 
     lines.append("## 🔍 Visual Verification Table (All 53 Snapshots)\n")
     lines.append("| # | Snapshot Image | Expected Number | LPRNet Raw Output | Final Pipeline Number | Latency | Verification Status |")

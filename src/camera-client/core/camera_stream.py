@@ -25,6 +25,7 @@ class RTSPCameraStream:
         self.thread = None
         self.watchdog_thread = None
         self.last_frame_time = 0.0
+        self.frame_seq = 0
 
     def start(self):
         if not self.is_enabled:
@@ -35,6 +36,7 @@ class RTSPCameraStream:
         self.is_running = True
         self.status = "Connecting..."
         self.last_frame_time = 0.0
+        self.frame_seq = 0
         
         self.thread = threading.Thread(target=self._capture_loop, daemon=True)
         self.thread.start()
@@ -61,26 +63,31 @@ class RTSPCameraStream:
         except Exception:
             pass
 
-    def get_latest_frame(self):
-        """Returns the full resolution frame for AI inference if fresh within 2.0s."""
+    def get_latest_frame_with_seq(self):
+        """Returns (frame_copy, frame_seq) if fresh within 6.0s, else (None, 0)."""
         with self.lock:
             if self.latest_frame is not None:
-                if (time.time() - self.last_frame_time) <= 2.0:
-                    return self.latest_frame.copy()
-            return None
+                if (time.time() - self.last_frame_time) <= 6.0:
+                    return self.latest_frame.copy(), self.frame_seq
+            return None, 0
+
+    def get_latest_frame(self):
+        """Returns the full resolution frame for AI inference if fresh within 6.0s."""
+        f, _ = self.get_latest_frame_with_seq()
+        return f
 
     def get_display_frame(self):
         """
         Returns pre-downsampled (640x360) frame for instant 30+ FPS UI rendering.
-        Guarantees zero stale frames: returns None if no fresh frame arrived in 2.0s.
+        Guarantees zero stale frames: returns None if no fresh frame arrived in 6.0s.
         """
         with self.lock:
             if self.display_frame is not None:
-                if (time.time() - self.last_frame_time) <= 2.0:
+                if (time.time() - self.last_frame_time) <= 6.0:
                     return self.display_frame.copy()
                 else:
                     self.is_connected = False
-                    self.status = "Signal Lost / Reconnecting"
+                    self.status = "Buffering / Reconnecting"
                     return None
             return None
 
@@ -88,7 +95,7 @@ class RTSPCameraStream:
         """
         Active hardware & network watchdog.
         Detects if OpenCV cap.read() blocks or stalls during network jitter.
-        Forcefully unblocks and recovers the stream within 3.0 seconds.
+        Recovers the stream if silent for more than 10.0 seconds.
         """
         while self.is_running:
             time.sleep(1.0)
@@ -96,29 +103,35 @@ class RTSPCameraStream:
                 break
 
             now = time.time()
-            if self.cap is not None and self.last_frame_time > 0 and (now - self.last_frame_time) > 3.0:
+            if self.cap is not None and self.last_frame_time > 0 and (now - self.last_frame_time) > 10.0:
                 print(f"[{self.name}] ⚠️ WATCHDOG: Stream stalled for {now - self.last_frame_time:.1f}s. Resetting connection...")
                 self.is_connected = False
                 self.status = "Signal Lost / Reconnecting"
                 
-                # Safely release hung cap in background thread to unblock any stuck read()
+                # Signal capture loop to recreate cap cleanly
                 hung_cap = self.cap
                 self.cap = None
                 with self.lock:
                     self.display_frame = None
                     self.latest_frame = None
                 if hung_cap:
-                    threading.Thread(target=lambda: self._safe_release(hung_cap), daemon=True).start()
+                    try:
+                        hung_cap.release()
+                    except Exception:
+                        pass
 
     def _capture_loop(self):
-        # Set low-delay RTSP options with 2-second socket timeout (stimeout in microseconds)
+        # Set reliable RTSP options with 5-second socket timeout (stimeout in microseconds)
         os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = (
-            "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay|max_delay;500000|stimeout;2000000|timeout;2000000"
+            "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay|max_delay;500000|stimeout;5000000|timeout;5000000"
         )
+
+        consecutive_fails = 0
 
         while self.is_running:
             try:
                 if self.cap is None or not self.cap.isOpened():
+                    consecutive_fails = 0
                     rtsp_str = str(self.rtsp_url).strip()
                     if rtsp_str.isdigit():
                         cam_idx = int(rtsp_str)
@@ -153,11 +166,19 @@ class RTSPCameraStream:
 
                 ret, frame = self.cap.read()
                 if not ret or frame is None:
+                    consecutive_fails += 1
+                    # Tolerates up to 15 intermittent dropped packets (standard for wireless / RTSP network cams)
+                    if consecutive_fails < 15:
+                        time.sleep(0.04)
+                        continue
+
+                    # Only tear down if truly disconnected after 15 consecutive failed frames
                     self.is_connected = False
                     self.status = "Signal Lost / Reconnecting"
-                    print(f"[{self.name}] Stream connection lost. Reconnecting...")
+                    print(f"[{self.name}] Stream connection lost after {consecutive_fails} failed reads. Reconnecting...")
                     hung_cap = self.cap
                     self.cap = None
+                    consecutive_fails = 0
                     with self.lock:
                         self.display_frame = None
                         self.latest_frame = None
@@ -170,6 +191,7 @@ class RTSPCameraStream:
                     continue
 
                 # Successful fresh frame decoded
+                consecutive_fails = 0
                 now = time.time()
                 self.last_frame_time = now
                 self.is_connected = True
@@ -183,6 +205,7 @@ class RTSPCameraStream:
                 disp = cv2.resize(frame, (target_w, target_h), interpolation=cv2.INTER_LINEAR)
 
                 with self.lock:
+                    self.frame_seq += 1
                     self.latest_frame = frame
                     self.display_frame = disp
 

@@ -101,7 +101,7 @@ class GateCameraClientApp(ctk.CTk):
         self.cam_trackers = {}
         self.next_track_id = 1
 
-        # Load heavy AI Engine (YOLOv8 + EasyOCR) in background thread
+        # Load heavy AI Engine (YOLOv8 + LPRNet Master) in background thread
         threading.Thread(target=self._load_anpr_engine_async, daemon=True).start()
 
         # Dedicated background ANPR scanner threads (1 per camera lane)
@@ -130,9 +130,9 @@ class GateCameraClientApp(ctk.CTk):
         return {"cameras": []}
 
     def _load_anpr_engine_async(self):
-        """Loads YOLOv8 and EasyOCR in background thread without freezing the UI startup."""
+        """Loads YOLOv8 and LPRNet neural engine in background thread without freezing the UI startup."""
         try:
-            print("[AI Engine] Loading YOLOv8, LPRNet Master, and EasyOCR models...")
+            print("[AI Engine] Loading YOLOv8 and 10M-trained LPRNet Master models...")
             from core.anpr_engine import IndianAnprEngine
             onnx_path = os.path.join(CURRENT_DIR, "models", "license_plate_detector.onnx")
             pt_path = os.path.join(CURRENT_DIR, "models", "license_plate_detector.pt")
@@ -140,9 +140,9 @@ class GateCameraClientApp(ctk.CTk):
             engine = IndianAnprEngine(model_path)
             self.anpr_engine = engine
             self.anpr_ready = True
-            print("[AI Engine] Ready with Dual-Engine (LPRNet + EasyOCR) & Night Vision!")
+            print("[AI Engine] Ready with Pure LPRNet Neural Recognition Pipeline!")
             self.after(0, lambda: self.lbl_server_status.configure(
-                text="● DUAL AI ENGINE ONLINE (LPRNet + YOLOv8)",
+                text="● AI ENGINE ONLINE (LPRNet + YOLOv8)",
                 fg_color="#dcfce7",
                 text_color="#15803d"
             ))
@@ -715,11 +715,19 @@ class GateCameraClientApp(ctk.CTk):
                         tile["lbl_status"].configure(text="◐ CONNECTING", text_color="#b45309", fg_color="#fef3c7")
                 else:
                     status_text = stream.status if stream else "Not Configured"
+                    placeholder_key = (cam_name, status_text, cam_ip, vw, vh)
+                    if tile.get("placeholder_key") == placeholder_key and tile.get("current_photo") is not None:
+                        continue
                     display_img = self._render_placeholder(cam_name, f"Status: {status_text}", cam_ip, vw, vh)
+                    tile["placeholder_key"] = placeholder_key
                     if "disabled" in status_text.lower():
                         tile["lbl_status"].configure(text="○ DISABLED", text_color="#64748b", fg_color="#e2e8f0")
                     else:
                         tile["lbl_status"].configure(text="✕ OFFLINE", text_color="#b91c1c", fg_color="#fee2e2")
+
+                # Clear placeholder key if camera is showing active video
+                if is_held or (stream and stream.is_connected):
+                    tile["placeholder_key"] = None
 
                 # Fast direct C-level PhotoImage blit onto tk.Label
                 rgb = cv2.cvtColor(display_img, cv2.COLOR_BGR2RGB)
@@ -732,7 +740,7 @@ class GateCameraClientApp(ctk.CTk):
         except Exception as ex:
             print(f"[Video Loop] Error: {ex}")
         finally:
-            self.after(30, self.update_video_frame)
+            self.after(35, self.update_video_frame)
 
     def _assign_local_track_id(self, cam_id, box, now):
         """
@@ -771,10 +779,14 @@ class GateCameraClientApp(ctk.CTk):
                 tcx, tcy = (tx1 + tx2) / 2.0, (ty1 + ty2) / 2.0
                 dist = ((bcx - tcx)**2 + (bcy - tcy)**2) ** 0.5
                 
-                # Match by IoU >= 0.15 OR close center distance in lane (< 180px)
-                if (iou > 0.15 or dist < 180.0) and (iou > best_iou or best_track_id is None):
-                    best_iou = max(iou, 0.20)
-                    best_track_id = t['track_id']
+                # Match by robust IoU or tight spatial continuity scaled to plate size
+                # Reject box size jumps > 2.5x to prevent merging adjacent/following vehicles
+                area_ratio = b_area / max(1.0, t_area)
+                max_dim = max(bw, bh)
+                if (iou > 0.20 or (iou > 0.05 and dist < max_dim * 1.0)) and (0.4 <= area_ratio <= 2.5):
+                    if iou > best_iou or best_track_id is None:
+                        best_iou = max(iou, 0.20)
+                        best_track_id = t['track_id']
 
             if best_track_id is None:
                 best_track_id = self.next_track_id
@@ -798,8 +810,10 @@ class GateCameraClientApp(ctk.CTk):
         - 100% independent execution (Camera 1 never starves Cameras 2, 3, or 4).
         - AI Engine calls protected with engine_lock for thread-safe PyTorch inference.
         - Shared dictionary updates protected with data_lock.
+        - Frame sequence deduplication: prevents re-processing the same cached frame.
         """
         cams = self.config.get("cameras", [])
+        last_frame_seq = 0
 
         while self.anpr_running:
             if not self.anpr_ready or self.anpr_engine is None:
@@ -815,10 +829,12 @@ class GateCameraClientApp(ctk.CTk):
                 time.sleep(0.5)
                 continue
 
-            frame = stream.get_latest_frame()
-            if frame is None:
-                time.sleep(0.03)
+            # Retrieve frame with sequence counter to avoid re-evaluating the exact same image
+            frame, frame_seq = stream.get_latest_frame_with_seq()
+            if frame is None or frame_seq == last_frame_seq:
+                time.sleep(0.04)
                 continue
+            last_frame_seq = frame_seq
 
             cam_info = cams[idx] if idx < len(cams) else {}
             cam_id = cam_info.get("camera_id", idx + 1)
@@ -834,7 +850,10 @@ class GateCameraClientApp(ctk.CTk):
 
             now_cleanup = time.time()
             with self.data_lock:
-                stale_keys = [k for k, v in list(self.track_candidates.items()) if k[0] == cam_id and (not v or (now_cleanup - v[-1][5]) > 3.0)]
+                stale_keys = [
+                    k for k, v in list(self.track_candidates.items())
+                    if k[0] == cam_id and (not v or (now_cleanup - (v[-1]["time"] if isinstance(v[-1], dict) else v[-1][-1])) > 3.0)
+                ]
                 for k in stale_keys:
                     self.track_candidates.pop(k, None)
 
@@ -853,7 +872,7 @@ class GateCameraClientApp(ctk.CTk):
                     plate_detections = self.anpr_engine.track_plates(small_for_yolo, det_conf=cfg_yolo_conf)
 
                 if not plate_detections:
-                    time.sleep(0.02)
+                    time.sleep(0.08)
                     continue
 
                 plate_detections.sort(key=lambda d: d["conf"], reverse=True)
@@ -862,7 +881,9 @@ class GateCameraClientApp(ctk.CTk):
                 for det in plate_detections[:2]:
                     box_on_small = det["box_small"]
                     det_conf = det["conf"]
-                    track_id = self._assign_local_track_id(cam_id, box_on_small, now)
+                    track_id = det.get("track_id", 0)
+                    if track_id <= 0:
+                        track_id = self._assign_local_track_id(cam_id, box_on_small, now)
 
                     with self.data_lock:
                         if track_id > 0 and (cam_id, track_id) in self.verified_tracks:
@@ -906,7 +927,11 @@ class GateCameraClientApp(ctk.CTk):
 
                     # Safe thread-locked OCR extraction on pristine 5MP high-res crop
                     with self.engine_lock:
-                        plate_text, ocr_conf = self.anpr_engine.extract_plate_number(snap2_plate_photo)
+                        plate_text, ocr_conf = self.anpr_engine.extract_plate_number(
+                            snap2_plate_photo,
+                            camera_name=cam_name,
+                            track_id=track_id
+                        )
 
                     if plate_text:
                         clean_plate = re.sub(r'[^A-Z0-9]', '', str(plate_text).upper())
@@ -928,56 +953,81 @@ class GateCameraClientApp(ctk.CTk):
                         if blur_score < 8.0:
                             continue
 
-                        # 2. Buffer observation in multi-frame candidate window
+                        # 2. Buffer observation in multi-frame candidate window (5-10 frames)
                         track_key = (cam_id, track_id if track_id > 0 else f"lane_{cam_id}")
                         with self.data_lock:
                             cand_list = self.track_candidates.setdefault(track_key, [])
-                            cand_list.append((clean_plate, ocr_conf, blur_score, frame, enhanced_plate_photo, full_box, now))
-                            # Keep observations fresh within 2.5s window
-                            cand_list = [c for c in cand_list if (now - c[6]) <= 2.5][-10:]
+                            cand_list.append({
+                                "plate": clean_plate,
+                                "conf": float(ocr_conf),
+                                "blur": float(blur_score),
+                                "frame": frame,
+                                "crop": enhanced_plate_photo,
+                                "box": full_box,
+                                "time": now
+                            })
+                            # Keep observations fresh within 3.0s window, max 10 frames
+                            cand_list = [c for c in cand_list if (now - c["time"]) <= 3.0][-10:]
                             self.track_candidates[track_key] = cand_list
 
-                        # 3. Confidence-Aware Multi-Frame Sequence Consensus Voting
-                        req_consensus = int(self.config.get("consensus_required_frames", 2))
-                        
-                        # Count votes and calculate confidence/quality weighted scores per candidate
-                        plate_votes = {}
-                        plate_scores = {}
-                        for c_item in cand_list:
-                            p_str, p_conf, p_blur = c_item[0], c_item[1], c_item[2]
-                            plate_votes[p_str] = plate_votes.get(p_str, 0) + 1
-                            # Weight each vote by OCR confidence and crop sharpness
-                            quality_weight = 1.0 + min(p_blur, 200.0) / 200.0
-                            plate_scores[p_str] = plate_scores.get(p_str, 0.0) + (p_conf * quality_weight)
-
-                        # Find leading candidate plate
-                        best_cand_plate = max(plate_votes.keys(), key=lambda p: (plate_votes[p], plate_scores[p]))
-                        best_votes = plate_votes[best_cand_plate]
-
-                        # Consensus Rule:
-                        # - Instant pass if req_consensus <= 1 or confidence >= 0.40
-                        # - Multi-frame consensus if best candidate has >= req_consensus consistent readings
-                        consensus_reached = False
-                        if req_consensus <= 1:
-                            consensus_reached = True
-                        elif best_votes >= req_consensus:
-                            consensus_reached = True
-                        elif ocr_conf >= 0.40:
-                            consensus_reached = True
-
-                        if not consensus_reached:
-                            # Still buffering observations across vehicle's approach
+                        # 3. Configurable Multi-Frame Consensus Voting
+                        req_consensus = max(1, int(self.config.get("consensus_required_frames", 1)))
+                        num_readings = len(cand_list)
+                        if num_readings < req_consensus:
+                            # Wait until minimum required frames are gathered
                             continue
 
-                        # 4. Consensus Reached! Select the sharpest, highest-quality crop for evidence
-                        matching_obs = [c for c in cand_list if c[0] == best_cand_plate]
-                        best_obs = max(matching_obs, key=lambda c: (c[1] * 0.4 + (min(c[2], 300.0) / 300.0) * 0.6))
+                        plate_scores = {}
+                        for item in cand_list:
+                            p = item["plate"]
+                            c = item["conf"]
+                            plate_scores[p] = plate_scores.get(p, 0.0) + c
 
-                        final_plate = best_obs[0]
-                        verified_conf = best_obs[1]
-                        verified_full = best_obs[3].copy()
-                        verified_plate = best_obs[4].copy()
-                        verified_box = best_obs[5]
+                        max_score = max(plate_scores.values())
+                        tied_candidates = [p for p, sc in plate_scores.items() if abs(sc - max_score) < 1e-4]
+
+                        if len(tied_candidates) == 1:
+                            voted_plate = tied_candidates[0]
+                        else:
+                            # Character-level vote across readings of the same length for tie-breaking
+                            target_len = len(tied_candidates[0])
+                            same_len_readings = [item for item in cand_list if len(item["plate"]) == target_len]
+                            if same_len_readings:
+                                char_voted = []
+                                for ch_idx in range(target_len):
+                                    char_scores = {}
+                                    for item in same_len_readings:
+                                        ch = item["plate"][ch_idx]
+                                        char_scores[ch] = char_scores.get(ch, 0.0) + item["conf"]
+                                    best_char = max(char_scores.keys(), key=lambda k: char_scores[k])
+                                    char_voted.append(best_char)
+                                voted_plate = "".join(char_voted)
+                                if voted_plate not in tied_candidates:
+                                    voted_plate = max(tied_candidates, key=lambda p: max(item["conf"] for item in cand_list if item["plate"] == p))
+                            else:
+                                voted_plate = tied_candidates[0]
+
+                        agreeing_readings = [item for item in cand_list if item["plate"] == voted_plate]
+                        agreeing_count = len(agreeing_readings)
+
+                        # Enforce consensus: Must meet required agreeing frames!
+                        # Never accept an un-agreed plate just because readings accumulated.
+                        if agreeing_count < req_consensus:
+                            if num_readings >= 10:
+                                with self.data_lock:
+                                    self.track_candidates[track_key] = cand_list[-3:]
+                            continue
+
+                        # Average confidence of the readings that agreed
+                        verified_conf = sum(item["conf"] for item in agreeing_readings) / float(agreeing_count)
+
+                        # Select sharpest crop among agreeing readings for visual evidence
+                        best_obs = max(agreeing_readings, key=lambda c: (c["conf"] * 0.4 + (min(c["blur"], 300.0) / 300.0) * 0.6))
+
+                        final_plate = voted_plate
+                        verified_full = best_obs["frame"].copy()
+                        verified_plate = best_obs["crop"].copy()
+                        verified_box = best_obs["box"]
 
                         with self.data_lock:
                             if track_key in self.track_candidates:
@@ -992,14 +1042,6 @@ class GateCameraClientApp(ctk.CTk):
 
                         elapsed_ms = (now - t_start) * 1000.0
 
-                        # ⚡ INSTANT ULTRA-FAST DISPATCH: Send plate verification to VMS at microsecond 0!
-                        # Barrier starts opening while evidence snapshots are processed in parallel!
-                        threading.Thread(
-                            target=self._process_verified_plate_async,
-                            args=(final_plate, cam_id, cam_name, cam_ip, direction, verified_conf, cam_info),
-                            daemon=True
-                        ).start()
-                        
                         # Generate Auto-Distance Adjusted, HD Super-Resolution Zoomed & Enhanced Evidence Snap
                         target_snap_w = int(self.config.get("snapshot_target_width", 720))
                         auto_zoomed_enhanced_plate = self._create_auto_zoomed_enhanced_plate_snap(
@@ -1008,11 +1050,12 @@ class GateCameraClientApp(ctk.CTk):
                             target_width=target_snap_w
                         )
                         snap2_h, snap2_w = auto_zoomed_enhanced_plate.shape[:2]
+                        blur_val = float(best_obs.get("blur", 0.0))
 
                         print(f"[ANPR] ══════════════════════════════════════════")
-                        print(f"[ANPR] ⚡ LANE {cam_id} CONSENSUS VERIFIED IN {elapsed_ms:.0f}ms! (Track: {track_id}, Frames: {best_votes})")
+                        print(f"[ANPR] ⚡ LANE {cam_id} CONSENSUS VERIFIED IN {elapsed_ms:.0f}ms! (Track: {track_id}, Frames: {agreeing_count})")
                         print(f"[ANPR] 📸 SNAP 1: Full Vehicle ({w_full}x{h_full})")
-                        print(f"[ANPR] 📸 SNAP 2: Auto-Zoomed HD Plate ({snap2_w}x{snap2_h}, Blur: {best_obs[2]:.1f})")
+                        print(f"[ANPR] 📸 SNAP 2: Auto-Zoomed HD Plate ({snap2_w}x{snap2_h}, Blur: {blur_val:.1f})")
                         print(f"[ANPR]    → Plate: {final_plate} [{verified_conf*100:.0f}%] | Camera: {cam_name}")
                         print(f"[ANPR] ══════════════════════════════════════════")
 
@@ -1035,16 +1078,27 @@ class GateCameraClientApp(ctk.CTk):
                                 if len(self.verified_tracks) > 500:
                                     self.verified_tracks.clear()
 
-                        # GUARANTEED UNFREEZE:
-                        # Schedule unfreeze back to live 30 FPS stream immediately upon snapshot capture.
-                        # This guarantees the camera quadrant WILL return to live feed after 3.5s
-                        # regardless of network latency, backend response, or boom barrier relays!
                         hold_ms = int(self.snapshot_hold_seconds * 1000)
-                        self.after(0, lambda c_id=cam_id, h_ms=hold_ms: self._schedule_unfreeze(c_id, h_ms))
+                        self.after(0, lambda cid=cam_id, hms=hold_ms: self._schedule_unfreeze(cid, hms))
 
+                        safe_cam = re.sub(r'[^A-Za-z0-9_-]', '_', str(cam_name))
+                        safe_plate = re.sub(r'[^A-Za-z0-9_-]', '_', str(final_plate))
+                        ts = datetime.now().strftime('%Y%m%d_%H%M%S')
+                        snap1_filename = f"SNAP1_VEHICLE_{safe_cam}_{safe_plate}_{ts}.jpg"
+                        snap2_filename = f"SNAP2_PLATE_{safe_cam}_{safe_plate}_{ts}.jpg"
+                        photo_url = f"/snapshots/{snap1_filename}"
+
+                        # Save snapshots to disk asynchronously
                         threading.Thread(
                             target=self._save_snapshots_async,
-                            args=(frozen_snap, auto_zoomed_enhanced_plate, cam_name, final_plate),
+                            args=(frozen_snap, auto_zoomed_enhanced_plate, snap1_filename, snap2_filename),
+                            daemon=True
+                        ).start()
+
+                        # Dispatch verification event with the real-time snapshot photo_url
+                        threading.Thread(
+                            target=self._process_verified_plate_async,
+                            args=(final_plate, cam_id, cam_name, cam_ip, direction, verified_conf, cam_info, photo_url),
                             daemon=True
                         ).start()
 
@@ -1055,19 +1109,24 @@ class GateCameraClientApp(ctk.CTk):
 
             time.sleep(0.02)
 
-    def _save_snapshots_async(self, snap1, snap2, cam_name, clean_plate):
-        """Asynchronously writes high-resolution vehicle and plate snaps to disk with sanitized paths."""
-        try:
-            safe_cam = re.sub(r'[^A-Za-z0-9_-]', '_', str(cam_name))
-            safe_plate = re.sub(r'[^A-Za-z0-9_-]', '_', str(clean_plate))
-            ts = datetime.now().strftime('%Y%m%d_%H%M%S')
-            snap1_filename = f"SNAP1_VEHICLE_{safe_cam}_{safe_plate}_{ts}.jpg"
-            cv2.imwrite(os.path.join(self.snapshots_dir, snap1_filename), snap1, [cv2.IMWRITE_JPEG_QUALITY, 96])
-            snap2_filename = f"SNAP2_PLATE_{safe_cam}_{safe_plate}_{ts}.jpg"
-            cv2.imwrite(os.path.join(self.snapshots_dir, snap2_filename), snap2, [cv2.IMWRITE_JPEG_QUALITY, 96])
-            print(f"[ANPR] 💾 Saved HD Evidence: {snap1_filename} & {snap2_filename} (Auto-Zoom Enhanced)")
-        except Exception as snap_err:
-            print(f"[Snapshot Save] Warning: {snap_err}")
+    def _save_snapshots_async(self, snap1, snap2, snap1_filename, snap2_filename):
+        """Asynchronously writes high-resolution vehicle and plate snaps to disk with sanitized paths across all target locations."""
+        target_dirs = {self.snapshots_dir}
+        src_snap_dir = os.path.join(CURRENT_DIR, "snapshots")
+        dist_snap_dir = os.path.join(CURRENT_DIR, "dist", "GateCameraClient", "snapshots")
+        if os.path.exists(src_snap_dir):
+            target_dirs.add(src_snap_dir)
+        if os.path.exists(dist_snap_dir):
+            target_dirs.add(dist_snap_dir)
+
+        for d in target_dirs:
+            try:
+                os.makedirs(d, exist_ok=True)
+                cv2.imwrite(os.path.join(d, snap1_filename), snap1, [cv2.IMWRITE_JPEG_QUALITY, 96])
+                cv2.imwrite(os.path.join(d, snap2_filename), snap2, [cv2.IMWRITE_JPEG_QUALITY, 96])
+            except Exception as snap_err:
+                print(f"[Snapshot Save] Warning writing to {d}: {snap_err}")
+        print(f"[ANPR] 💾 Saved HD Evidence: {snap1_filename} & {snap2_filename} (Auto-Zoom Enhanced)")
 
     def _schedule_unfreeze(self, cam_id, hold_ms):
         """Cancels any prior unfreeze timer and guarantees quadrant switches back to live stream."""
@@ -1087,13 +1146,14 @@ class GateCameraClientApp(ctk.CTk):
         self.resume_timers.pop(cam_id, None)
         print(f"[ANPR] 🎥 Camera {cam_id}: Resumed LIVE stream feed.")
 
-    def _process_verified_plate_async(self, plate, cam_id, cam_name, cam_ip, direction, conf, cam_info):
+    def _process_verified_plate_async(self, plate, cam_id, cam_name, cam_ip, direction, conf, cam_info, photo_url=None):
         try:
             ok, decision, reason, trigger_barrier, result_data = self.backend.send_anpr_event(
                 plate_number=plate,
                 camera_ip=cam_ip,
                 direction=direction,
-                confidence=conf
+                confidence=conf,
+                plate_image_url=photo_url
             )
 
             is_auth = "auth" in decision.lower()
@@ -1113,9 +1173,10 @@ class GateCameraClientApp(ctk.CTk):
             tile = self.tiles[tile_idx]
 
             formatted_plate = plate
-            m = re.match(r'^([A-Z]{2})([0-9]{1,2})([A-Z]{1,3})([0-9]{4})$', plate)
+            m = re.match(r'^([A-Z]{2})([0-9]{1,2})([A-Z]{0,3})([0-9]{4})$', plate)
             if m:
-                formatted_plate = f"{m.group(1)} {m.group(2)} {m.group(3)} {m.group(4)}"
+                mid = f" {m.group(3)}" if m.group(3) else ""
+                formatted_plate = f"{m.group(1)} {m.group(2)}{mid} {m.group(4)}"
 
             # Fixed border_width (never changes size!)
             if is_auth:

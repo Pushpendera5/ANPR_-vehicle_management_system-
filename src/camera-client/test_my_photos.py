@@ -45,18 +45,12 @@ for title, img_path in uploaded_images:
         
         plate_crop = frame[y1:y2, x1:x2]
         plate_text, ocr_conf = engine.extract_plate_number(plate_crop)
-        if not plate_text:
-            # Fallback to direct frame for tightly cropped photo uploads
-            plate_text, ocr_conf = engine.extract_plate_number(frame)
             
-        print("\n  🎯 SOFTWARE OUTPUT:")
-        print(f"     ► DETECTED NUMBER: {plate_text}")
+        print("\n  🎯 SOFTWARE OUTPUT (YOLO Crop):")
+        print(f"     ► DETECTED NUMBER: {plate_text if plate_text else 'UNREADABLE / NO VALID PLATE'}")
         print(f"     ► CONFIDENCE     : {ocr_conf * 100:.1f} %")
     else:
-        plate_text, ocr_conf = engine.extract_plate_number(frame)
-        print("\n  🎯 SOFTWARE OUTPUT (Direct Crop):")
-        print(f"     ► DETECTED NUMBER: {plate_text}")
-        print(f"     ► CONFIDENCE     : {ocr_conf * 100:.1f} %")
+        print("\n  ❌ YOLO did not detect any license plate in the image.")
 
 print("\n" + "="*65)
 print("  ✅ VERIFICATION COMPLETE")

@@ -1,0 +1,130 @@
+timestamp,camera,track_id,raw_text,normalized_text,confidence,crop_path
+2026-10-25 20:33:13,CAM,0,AA8882,,0.1437,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_203313_029236_track0.jpg
+2026-10-25 20:36:59,CAM,0,AA8882,,0.1437,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_203659_053074_track0.jpg
+2026-10-25 20:37:17,CAM,0,MHR67A9,,0.8397,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_203717_300456_track0.jpg
+2026-10-25 20:37:17,CAM,0,TD030T132,,0.3928,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_203717_333885_track0.jpg
+2026-10-25 20:37:17,CAM,0,RJ14CV0,,0.8818,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_203717_415808_track0.jpg
+2026-10-25 20:37:17,CAM,0,DN01880,DN01880,0.2251,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_203717_437279_track0.jpg
+2026-10-25 20:40:41,CAM,0,MHR67A9,,0.8397,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_204041_183058_track0.jpg
+2026-10-25 20:40:41,CAM,0,TD030T132,,0.3928,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_204041_219194_track0.jpg
+2026-10-25 20:40:41,CAM,0,RJ14CV0,,0.8818,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_204041_399025_track0.jpg
+2026-10-25 20:40:41,CAM,0,DN01880,,0.2251,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_204041_434675_track0.jpg
+2026-10-25 21:19:35,CAM,0,AA8882,,0.1437,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_211935_918816_track0.jpg
+2026-10-25 21:19:37,CAM,0,AA8882,,0.1437,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_211937_312418_track0.jpg
+2026-10-25 21:20:15,CAM,0,MHR67A9,,0.8397,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_212015_718308_track0.jpg
+2026-10-25 21:20:15,CAM,0,RJ14CV0,,0.8818,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_212015_885934_track0.jpg
+2026-10-25 21:30:38,CAM,0,BA1360,,0.1588,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_213038_757079_track0.jpg
+2026-10-25 21:30:38,CAM,0,CE108,,0.3654,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_213038_805286_track0.jpg
+2026-10-25 21:30:38,CAM,0,AA43C11029,,0.2770,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_213038_869028_track0.jpg
+2026-10-25 21:33:23,CAM,0,MAL9CA13141,,0.7120,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_213323_837454_track0.jpg
+2026-10-25 21:39:14,CAM,0,CE108,,0.3654,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_213914_738101_track0.jpg
+2026-10-25 21:39:14,CAM,0,BA1360,,0.1588,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_213914_784013_track0.jpg
+2026-10-25 21:39:14,CAM,0,AA43C11029,,0.2770,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_213914_819120_track0.jpg
+2026-10-25 21:41:35,CAM,0,0L9CAY3140,DL9CAY3140,0.8740,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214135_414239_track0.jpg
+2026-10-25 21:42:39,CAM,0,MAL9CA13141,,0.7120,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214239_964349_track0.jpg
+2026-10-25 21:43:11,CAM,0,BA1360,,0.1588,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214311_616270_track0.jpg
+2026-10-25 21:43:11,CAM,0,CE108,,0.3654,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214311_658331_track0.jpg
+2026-10-25 21:43:11,CAM,0,AA43C11029,,0.2770,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214311_679440_track0.jpg
+2026-10-25 21:45:32,CAM,0,AA8882,,0.1437,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214532_208370_track0.jpg
+2026-10-25 21:45:33,CAM,0,AA8882,,0.1437,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214533_694768_track0.jpg
+2026-10-25 21:46:32,CAM,0,UDL9CAY3140,DL9CAY3140,0.8644,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214632_760252_track0.jpg
+2026-10-25 21:46:32,CAM,0,BL9CA31401,DL9CA3140,0.7027,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_214632_894712_track0.jpg
+2026-10-25 22:44:46,Gate 1 - Main Entry (IN),1,MH053,,0.5502,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224446_387881_track1.jpg
+2026-10-25 22:44:46,Gate 1 - Main Entry (IN),1,DH0L9CAY9440,DL9CAY9440,0.4675,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224446_569408_track1.jpg
+2026-10-25 22:44:47,Gate 1 - Main Entry (IN),1,0150,,0.2876,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224447_189255_track1.jpg
+2026-10-25 22:44:47,Gate 1 - Main Entry (IN),3,D10,,0.3353,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224447_400329_track3.jpg
+2026-10-25 22:44:47,Gate 1 - Main Entry (IN),3,010,,0.3990,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224447_551768_track3.jpg
+2026-10-25 22:44:47,Gate 1 - Main Entry (IN),3,0,,0.4567,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224447_697999_track3.jpg
+2026-10-25 22:44:48,Gate 1 - Main Entry (IN),3,09,,0.4364,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224448_026610_track3.jpg
+2026-10-25 22:44:48,Gate 1 - Main Entry (IN),3,MH,,0.8303,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224448_220987_track3.jpg
+2026-10-25 22:44:48,Gate 1 - Main Entry (IN),3,D,,0.6429,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224448_356845_track3.jpg
+2026-10-25 22:44:48,Gate 1 - Main Entry (IN),3,D,,0.4337,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224448_713684_track3.jpg
+2026-10-25 22:44:48,Gate 1 - Main Entry (IN),3,CC0320,,0.2932,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224448_889103_track3.jpg
+2026-10-25 22:44:49,Gate 1 - Main Entry (IN),3,T0L9CAY3114,DL9CAY3114,0.6775,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224449_056642_track3.jpg
+2026-10-25 22:44:49,Gate 1 - Main Entry (IN),3,DDL9CAY314,,0.9101,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224449_485148_track3.jpg
+2026-10-25 22:44:49,Gate 1 - Main Entry (IN),3,D9CAY318,,0.7178,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224449_698334_track3.jpg
+2026-10-25 22:44:49,Gate 1 - Main Entry (IN),3,MH03CAY314,,0.8098,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224449_881042_track3.jpg
+2026-10-25 22:44:50,Gate 1 - Main Entry (IN),3,TL9CAY39144,,0.6936,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224450_073198_track3.jpg
+2026-10-25 22:44:50,Gate 1 - Main Entry (IN),3,T0L3C4527,DL3C4527,0.5033,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224450_242572_track3.jpg
+2026-10-25 22:44:50,Gate 1 - Main Entry (IN),3,BA0LE662,,0.2670,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224450_607408_track3.jpg
+2026-10-25 22:44:54,Gate 1 - Main Entry (IN),2,DH94Y31409,,0.6751,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224454_295129_track2.jpg
+2026-10-25 22:44:54,Gate 1 - Main Entry (IN),3,MH0171514,,0.4990,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224454_469455_track3.jpg
+2026-10-25 22:44:54,Gate 1 - Main Entry (IN),3,CD60033,,0.1721,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224454_665346_track3.jpg
+2026-10-25 22:44:54,Gate 1 - Main Entry (IN),3,H1059,,0.2745,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224454_855794_track3.jpg
+2026-10-25 22:44:55,Gate 1 - Main Entry (IN),3,M04420,,0.3375,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224455_065453_track3.jpg
+2026-10-25 22:44:55,Gate 1 - Main Entry (IN),3,M0C314857,,0.4635,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224455_235729_track3.jpg
+2026-10-25 22:44:55,Gate 1 - Main Entry (IN),3,MH03CA3101,MH03CA3101,0.5969,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224455_464310_track3.jpg
+2026-10-25 22:44:55,Gate 1 - Main Entry (IN),3,BH0CA3107,,0.5260,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224455_830775_track3.jpg
+2026-10-25 22:44:56,Gate 1 - Main Entry (IN),3,MH09CA9165,MH09CA9165,0.4229,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224456_075523_track3.jpg
+2026-10-25 22:44:56,Gate 1 - Main Entry (IN),3,DH0L9CAY3101,DL9CAY3101,0.6893,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224456_427719_track3.jpg
+2026-10-25 22:44:56,Gate 1 - Main Entry (IN),3,MH09CAY3140,MH09CAY3140,0.6674,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224456_817498_track3.jpg
+2026-10-25 22:44:57,Gate 1 - Main Entry (IN),3,DL9CAY3140,DL9CAY3140,0.9283,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224457_191738_track3.jpg
+2026-10-25 22:44:57,Gate 1 - Main Entry (IN),3,DDL9CAY3140,,0.8429,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224457_597431_track3.jpg
+2026-10-25 22:44:57,Gate 1 - Main Entry (IN),3,0L9CAY3140,DL9CAY3140,0.9017,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224457_775618_track3.jpg
+2026-10-25 22:44:58,Gate 1 - Main Entry (IN),3,UDL9CAY3140,DL9CAY3140,0.8941,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224458_204323_track3.jpg
+2026-10-25 22:44:58,Gate 1 - Main Entry (IN),3,DL9CAY3140,DL9CAY3140,0.9441,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224458_612038_track3.jpg
+2026-10-25 22:45:02,Gate 1 - Main Entry (IN),3,AA07751,,0.3327,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224502_391813_track3.jpg
+2026-10-25 22:45:06,Gate 1 - Main Entry (IN),4,40,,0.5237,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224506_755274_track4.jpg
+2026-10-25 22:45:06,Gate 1 - Main Entry (IN),4,MA0A321,,0.2545,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224506_910301_track4.jpg
+2026-10-25 22:45:07,Gate 1 - Main Entry (IN),4,BC0Y4621,,0.3473,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224507_045392_track4.jpg
+2026-10-25 22:45:07,Gate 1 - Main Entry (IN),18,UCAY632,,0.4683,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224507_296175_track18.jpg
+2026-10-25 22:45:07,Gate 1 - Main Entry (IN),4,9CAY8140011,,0.6489,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224507_584282_track4.jpg
+2026-10-25 22:45:07,Gate 1 - Main Entry (IN),18,MF0L9CAY9118,DL9CAY9118,0.5053,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224507_778609_track18.jpg
+2026-10-25 22:45:08,Gate 1 - Main Entry (IN),18,ML19CAY9114,ML19CAY9114,0.5927,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224508_126050_track18.jpg
+2026-10-25 22:45:08,Gate 1 - Main Entry (IN),18,H9CAY912,,0.6799,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224508_391514_track18.jpg
+2026-10-25 22:45:08,Gate 1 - Main Entry (IN),18,9CAY913,,0.7915,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224508_575071_track18.jpg
+2026-10-25 22:45:08,Gate 1 - Main Entry (IN),18,H0L9CAY1,,0.6936,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224508_732524_track18.jpg
+2026-10-25 22:45:08,Gate 1 - Main Entry (IN),18,9CAY1,,0.9203,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224508_895109_track18.jpg
+2026-10-25 22:45:09,Gate 1 - Main Entry (IN),18,H0L9CAY313,,0.6136,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224509_061290_track18.jpg
+2026-10-25 22:45:09,Gate 1 - Main Entry (IN),18,0L9CAY317,,0.7229,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224509_237347_track18.jpg
+2026-10-25 22:45:09,Gate 1 - Main Entry (IN),18,DL9CAY314,,0.8653,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224509_422798_track18.jpg
+2026-10-25 22:45:09,Gate 1 - Main Entry (IN),18,9CAY314,,0.9199,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224509_612320_track18.jpg
+2026-10-25 22:45:09,Gate 1 - Main Entry (IN),18,DL9CAY314,,0.9422,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224509_822691_track18.jpg
+2026-10-25 22:45:10,Gate 1 - Main Entry (IN),18,L9CAY314,,0.9375,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224510_029732_track18.jpg
+2026-10-25 22:45:10,Gate 1 - Main Entry (IN),18,DL9CAY314,,0.8393,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224510_206387_track18.jpg
+2026-10-25 22:45:10,Gate 1 - Main Entry (IN),18,DL93CAY314,,0.8035,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224510_416073_track18.jpg
+2026-10-25 22:45:10,Gate 1 - Main Entry (IN),18,DL9CAY314,,0.8854,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224510_616482_track18.jpg
+2026-10-25 22:45:10,Gate 1 - Main Entry (IN),18,DL9CAY314,,0.9271,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224510_815701_track18.jpg
+2026-10-25 22:45:11,Gate 1 - Main Entry (IN),18,DL9CAY314,,0.9546,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224511_004615_track18.jpg
+2026-10-25 22:45:11,Gate 1 - Main Entry (IN),18,DL9CAY3140,DL9CAY3140,0.9403,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224511_198335_track18.jpg
+2026-10-25 22:45:11,Gate 1 - Main Entry (IN),18,DL9CAY3140,DL9CAY3140,0.9208,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224511_491042_track18.jpg
+2026-10-25 22:45:11,Gate 1 - Main Entry (IN),18,MHDL9CAY3108,,0.7590,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224511_837415_track18.jpg
+2026-10-25 22:45:12,Gate 1 - Main Entry (IN),18,DL9CAY31401,DL9CAY3140,0.8341,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224512_038698_track18.jpg
+2026-10-25 22:45:12,Gate 1 - Main Entry (IN),18,DL9CAY3149,DL9CAY3149,0.8442,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224512_370187_track18.jpg
+2026-10-25 22:45:12,Gate 1 - Main Entry (IN),18,DDL9CAY31408,,0.9088,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224512_675216_track18.jpg
+2026-10-25 22:45:12,Gate 1 - Main Entry (IN),18,A0L9CAY3140,DL9CAY3140,0.8336,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224512_839773_track18.jpg
+2026-10-25 22:45:13,Gate 1 - Main Entry (IN),18,MH9CA131401,,0.6332,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224513_159107_track18.jpg
+2026-10-25 22:45:13,Gate 1 - Main Entry (IN),18,MH05575,,0.2437,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224513_314307_track18.jpg
+2026-10-25 22:45:13,Gate 1 - Main Entry (IN),18,MH07576,,0.2250,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224513_466875_track18.jpg
+2026-10-25 22:45:13,Gate 1 - Main Entry (IN),18,TCA470,,0.3891,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224513_739493_track18.jpg
+2026-10-25 22:45:13,Gate 1 - Main Entry (IN),18,MH017015,MH017015,0.2114,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224513_910770_track18.jpg
+2026-10-25 22:45:14,Gate 1 - Main Entry (IN),18,L9CA802,,0.4706,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224514_220318_track18.jpg
+2026-10-25 22:45:14,Gate 1 - Main Entry (IN),18,BC0L3S8010,DL3S8010,0.2860,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224514_401963_track18.jpg
+2026-10-25 22:45:14,Gate 1 - Main Entry (IN),18,TDL9CAY31402,,0.8065,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224514_724797_track18.jpg
+2026-10-25 22:45:14,Gate 1 - Main Entry (IN),18,DL9CAY3140,DL9CAY3140,0.9313,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224514_918509_track18.jpg
+2026-10-25 22:45:15,Gate 1 - Main Entry (IN),18,DL9CAY3140,DL9CAY3140,0.9621,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224515_209910_track18.jpg
+2026-10-25 22:45:15,Gate 1 - Main Entry (IN),18,DL9CAY3140,DL9CAY3140,0.9568,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224515_494655_track18.jpg
+2026-10-25 22:45:15,Gate 1 - Main Entry (IN),18,DL9CA4730,DL9CA4730,0.8207,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224515_803122_track18.jpg
+2026-10-25 22:45:16,Gate 1 - Main Entry (IN),18,DDL9CY31407,,0.7560,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224516_078210_track18.jpg
+2026-10-25 22:45:16,Gate 1 - Main Entry (IN),18,TDL9CY3791,DL9CY3791,0.6939,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224516_273318_track18.jpg
+2026-10-25 22:45:16,Gate 1 - Main Entry (IN),18,UDL9CAY3140,DL9CAY3140,0.7833,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224516_536370_track18.jpg
+2026-10-25 22:45:16,Gate 1 - Main Entry (IN),18,CN03CAY3140,,0.6757,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224516_801046_track18.jpg
+2026-10-25 22:45:16,Gate 1 - Main Entry (IN),18,DL9CAY3140,DL9CAY3140,0.8654,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224516_968060_track18.jpg
+2026-10-25 22:45:17,Gate 1 - Main Entry (IN),18,MH0CAY31401,,0.6654,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224517_221173_track18.jpg
+2026-10-25 22:45:17,Gate 1 - Main Entry (IN),18,MHL9CY31407,,0.7684,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224517_397415_track18.jpg
+2026-10-25 22:45:17,Gate 1 - Main Entry (IN),18,TDL9CY3140,DL9CY3140,0.8389,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224517_577908_track18.jpg
+2026-10-25 22:45:18,Gate 1 - Main Entry (IN),5,DD0L49C4259,,0.6510,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224518_405792_track5.jpg
+2026-10-25 22:45:18,Gate 1 - Main Entry (IN),20,DL93CAY3108,DL93CAY3108,0.7467,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224518_574746_track20.jpg
+2026-10-25 22:45:18,Gate 1 - Main Entry (IN),20,MH011013,MH011013,0.1833,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224518_840531_track20.jpg
+2026-10-25 22:45:19,Gate 1 - Main Entry (IN),20,MH23078,,0.2947,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224519_222922_track20.jpg
+2026-10-25 22:45:19,Gate 1 - Main Entry (IN),5,UL9CAY3140,,0.7454,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224519_420550_track5.jpg
+2026-10-25 22:45:19,Gate 1 - Main Entry (IN),5,DL9CAY3140,DL9CAY3140,0.9740,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224519_611565_track5.jpg
+2026-10-25 22:45:19,Gate 1 - Main Entry (IN),5,L9CAY3140,,0.7937,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224519_941473_track5.jpg
+2026-10-25 22:45:20,Gate 1 - Main Entry (IN),5,A1AY917,,0.5372,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224520_152244_track5.jpg
+2026-10-25 22:45:20,Gate 1 - Main Entry (IN),5,DA47,,0.4858,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224520_741964_track5.jpg
+2026-10-25 22:45:20,Gate 1 - Main Entry (IN),5,MHA40,,0.4785,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224520_959213_track5.jpg
+2026-10-25 22:45:21,Gate 1 - Main Entry (IN),5,MHA47,,0.6258,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224521_160685_track5.jpg
+2026-10-25 22:45:21,Gate 1 - Main Entry (IN),5,MC17404,,0.4869,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224521_258424_track5.jpg
+2026-10-25 22:45:21,Gate 1 - Main Entry (IN),5,M3A,,0.6862,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224521_452292_track5.jpg
+2026-10-25 22:45:21,Gate 1 - Main Entry (IN),5,3CA,,0.5622,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224521_659704_track5.jpg
+2026-10-25 22:45:21,Gate 1 - Main Entry (IN),5,M8,,0.4541,C:\Users\hp\Desktop\VMS\src\camera-client\logs\crops\crop_20261025_224521_750646_track5.jpg

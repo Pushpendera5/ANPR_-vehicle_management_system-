@@ -6,7 +6,6 @@
   "plate_padding_ratio": 0.04,
   "consensus_required_frames": 1,
   "enable_lprnet": true,
-  "enable_easyocr": true,
   "cooldown_seconds": 1.5,
   "same_plate_cooldown": 3.5,
   "snapshot_hold_seconds": 3.5,

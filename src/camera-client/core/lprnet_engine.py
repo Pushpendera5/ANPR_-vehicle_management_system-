@@ -233,12 +233,17 @@ class IndianLPRNetEngine:
                     self.torch_model = MasterLPRNet1M(class_num=NUM_CLASSES)
                     self.torch_model.load_state_dict(state, strict=True)
                     print(f"[LPRNetEngine] Successfully loaded Master 1M PyTorch model: {self.model_path} (~870KB)")
-                
+
                 self.torch_model.eval()
                 self.input_width = 94
                 self.input_height = 24
             except Exception as e:
                 print(f"[LPRNetEngine] PyTorch load error: {e}")
+
+        if not self.is_loaded:
+            raise RuntimeError(f"[LPRNetEngine] Fatal: Failed to load LPRNet model from '{self.model_path}'! Model weights must exist and be valid.")
+        
+        print(f"[LPRNetEngine] Model active: {self.model_path} (Format: {'ONNX Runtime' if self.session is not None else 'PyTorch'})")
 
     MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 1, 3)
     STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 1, 3)
@@ -304,3 +309,4 @@ class IndianLPRNetEngine:
 
     predict = read_plate
 
+LPRNetEngine = IndianLPRNetEngine

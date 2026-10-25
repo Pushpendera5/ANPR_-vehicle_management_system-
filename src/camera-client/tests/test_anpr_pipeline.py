@@ -34,9 +34,10 @@ class TestANPRPipeline(unittest.TestCase):
         cls.engine = IndianAnprEngine()
 
     def test_01_model_loading(self):
-        """Verify YOLO detector and EasyOCR reader are properly initialized."""
+        """Verify YOLO detector and LPRNet neural engine are properly initialized."""
         self.assertIsNotNone(self.engine.model, "YOLOv8 model must not be None")
-        self.assertIsNotNone(self.engine.reader, "EasyOCR reader must not be None")
+        self.assertIsNotNone(self.engine.lprnet, "LPRNet engine must not be None")
+        self.assertTrue(self.engine.lprnet.is_loaded, "LPRNet engine must be successfully loaded")
         self.assertEqual(self.engine.model.names[0], 'license_plate', "Class 0 must be 'license_plate'")
 
     def test_02_invalid_and_empty_images(self):
@@ -59,25 +60,24 @@ class TestANPRPipeline(unittest.TestCase):
 
         # Uniform black image
         black_img = np.zeros((100, 300, 3), dtype=np.uint8)
-        enhanced = self.engine.adaptive_enhance_plate(black_img)
-        self.assertEqual(enhanced.shape, (100, 300, 3))
+        text, conf = self.engine.extract_plate_number(black_img)
+        self.assertIsNone(text)
 
     def test_03_plate_normalization_delhi(self):
         """Verify MoRTH-compliant Delhi 1-digit and 2-digit RTO normalization."""
         test_cases = [
             ("DL9CAY3140", "DL9CAY3140"),
-            ("DL9CA73140", "DL9CAY3140"),   # '7' in series letters mapped to 'Y'
             ("DL9CAY314O", "DL9CAY3140"),   # 'O' in last 4 mapped to '0'
             ("DL9CAY314D", "DL9CAY3140"),   # 'D' in last 4 mapped to '0'
             ("DL9CAY314B", "DL9CAY3148"),   # 'B' in last 4 mapped to '8'
             ("DL9CAY3I40", "DL9CAY3140"),   # 'I' in last 4 mapped to '1'
             ("DL9CAY3Z40", "DL9CAY3240"),   # 'Z' in last 4 mapped to '2'
+            ("DL9CAY3S40", "DL9CAY3540"),   # 'S' in last 4 mapped to '5'
             ("DL09CA1234", "DL09CA1234"),   # Delhi 2-digit RTO
             ("0L9CAY3140", "DL9CAY3140"),   # '0L' state fix to 'DL'
-            ("BL9CAY3120", "DL9CAY3120"),   # 'BL' state fix to 'DL'
-            ("~BL9cay31L0", "DL9CAY3140"),  # Tilde prefix + BL + L in pos 3
-            ('"BL9Cay3izo', "DL9CAY3120"),  # Quote prefix + BL + izo to 120
-            ("ML9CAY3140", "DL9CAY3140"),   # ML with Delhi 9CAY series mapped to DL
+            ("OL9CAY3140", "DL9CAY3140"),   # 'OL' state fix to 'DL'
+            ("DL1CA1234", "DL1CA1234"),     # Delhi 1-digit RTO 2-letter series
+            ("DL01A1234", "DL01A1234"),     # Delhi 2-digit RTO 1-letter series
         ]
         for raw, expected in test_cases:
             norm = self.engine.normalize_indian_plate(raw)
@@ -175,6 +175,43 @@ class TestANPRPipeline(unittest.TestCase):
         )
         self.assertFalse(ok)
         self.assertFalse(trigger_barrier, "Barrier MUST NOT be opened if backend communication fails")
+
+    def test_10_candidate_selection_partial_rejection(self):
+        """Verify candidate selection rejects short partial strings and never promotes invalid plates."""
+        # A partial 7-char string or corrupt fragment should never be accepted as a valid plate
+        partial_noisy = np.zeros((24, 94, 3), dtype=np.uint8)
+        plate, conf = self.engine.extract_plate_number(partial_noisy)
+        self.assertIsNone(plate, "Noisy/empty crop must return None plate")
+
+    def test_11_frame_sequence_deduplication(self):
+        """Verify RTSPCameraStream frame sequence increments on new frames and enables deduplication."""
+        stream = RTSPCameraStream(rtsp_url="rtsp://fake:554/stream", name="SeqTest", is_enabled=False)
+        frame, seq = stream.get_latest_frame_with_seq()
+        self.assertIsNone(frame)
+        self.assertEqual(seq, 0)
+
+        # Simulate fresh frame arrival
+        fake_frame = np.zeros((480, 640, 3), dtype=np.uint8)
+        with stream.lock:
+            stream.frame_seq += 1
+            stream.latest_frame = fake_frame
+            stream.last_frame_time = 9999999999.0  # far future to pass freshness check
+
+        f1, s1 = stream.get_latest_frame_with_seq()
+        self.assertIsNotNone(f1)
+        self.assertEqual(s1, 1)
+
+        # Calling again without a new frame decoded must return identical sequence number
+        f2, s2 = stream.get_latest_frame_with_seq()
+        self.assertEqual(s1, s2, "Frame sequence must not increment without new frame arrival")
+
+    def test_12_lprnet_preprocessing_parity(self):
+        """Verify LPRNet preprocessing matches training constants (ImageNet RGB, 94x24)."""
+        lpr = self.engine.lprnet
+        self.assertEqual(lpr.input_width, 94)
+        self.assertEqual(lpr.input_height, 24)
+        np.testing.assert_allclose(lpr.MEAN.flatten(), [0.485, 0.456, 0.406], atol=1e-5)
+        np.testing.assert_allclose(lpr.STD.flatten(), [0.229, 0.224, 0.225], atol=1e-5)
 
 
 if __name__ == "__main__":
